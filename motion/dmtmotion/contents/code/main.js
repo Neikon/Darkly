@@ -140,57 +140,134 @@ try {
     console.warn("DMT Veil:", error.message);
 }
 
-function showVeil(dialog) {
-    if (!veilShader || !dialog.modal || dialog.dmtVeilParents || effects.hasActiveFullScreenEffect)
-        return;
+const veilReach = 200;
+const veiledWindows = new Map();
 
-    dialog.dmtVeilParents = dialog.mainWindows().filter((parent) => parent.visible);
-    for (const parent of dialog.dmtVeilParents) {
-        parent.dmtModalCount = (parent.dmtModalCount || 0) + 1;
-        if (parent.dmtModalCount > 1 || (parent.dmtVeil && redirect(parent.dmtVeil, Effect.Forward, 0)))
-            continue;
-        parent.dmtVeil = set({
-            window: parent,
-            type: Effect.Shader,
-            fragmentShader: veilShader,
-            from: 0,
-            to: 1,
-            duration: animationTime(160),
-            curve: QEasingCurve.InOutSine,
-            keepAlive: false
-        });
-    }
+function isVeilSurface(window) {
+    return !window.lockScreen && !window.outline && !window.onScreenDisplay && !window.splash
+        && (window.modal || window.dialog || window.popupWindow || window.popupMenu || window.dropdownMenu
+            || window.comboBox || window.tooltip || window.appletPopup
+            || /(^|[ .])krunner([ .]|$)/i.test(window.windowClass));
 }
 
-function hideVeil(dialog) {
-    for (const parent of dialog.dmtVeilParents || []) {
-        if (!parent)
-            continue;
-        parent.dmtModalCount -= 1;
-        if (parent.dmtModalCount === 0 && parent.dmtVeil)
-            redirect(parent.dmtVeil, Effect.Backward);
+function isVisible(window) {
+    return window.visible && !window.deleted && !window.minimized;
+}
+
+function veilParameters(window, surface) {
+    const bounds = window.expandedGeometry;
+    const rect = surface.geometry;
+    if (bounds.width <= 0 || bounds.height <= 0)
+        return null;
+
+    const dx = Math.max(bounds.x - (rect.x + rect.width), rect.x - (bounds.x + bounds.width), 0);
+    const dy = Math.max(bounds.y - (rect.y + rect.height), rect.y - (bounds.y + bounds.height), 0);
+    if (!surface.modal && Math.hypot(dx, dy) >= veilReach)
+        return null;
+
+    return {
+        veilLeft: (rect.x - bounds.x) / bounds.width,
+        veilTop: (rect.y - bounds.y) / bounds.height,
+        veilRight: (rect.x + rect.width - bounds.x) / bounds.width,
+        veilBottom: (rect.y + rect.height - bounds.y) / bounds.height,
+        veilFloor: surface.modal ? 0.18 : 0
+    };
+}
+
+function applyVeil(window, parameters) {
+    const previous = veiledWindows.get(window);
+    const key = JSON.stringify(parameters);
+    if (previous && previous.key === key) {
+        if (!previous.leaving)
+            return;
+        if (redirect(previous.ids, Effect.Forward, Effect.TerminateAtSource)) {
+            previous.leaving = false;
+            return;
+        }
     }
-    delete dialog.dmtVeilParents;
+
+    if (previous) {
+        cancel(previous.ids);
+        veiledWindows.delete(window);
+    }
+
+    const tracks = Object.keys(parameters).map((uniform) => ({
+        type: Effect.ShaderUniform,
+        uniform,
+        from: parameters[uniform],
+        to: parameters[uniform]
+    }));
+    tracks.push({ type: Effect.ShaderUniform, uniform: "veilAmount", from: previous && !previous.leaving ? 1 : 0, to: 1 });
+    const ids = set({
+        window,
+        fragmentShader: veilShader,
+        duration: animationTime(160),
+        curve: QEasingCurve.InOutSine,
+        keepAlive: false,
+        animations: tracks
+    });
+    if (ids && ids.length)
+        veiledWindows.set(window, { key, ids, leaving: false });
+}
+
+function updateVeil(closing) {
+    if (!veilShader)
+        return;
+
+    const windows = effects.stackingOrder.filter((window) => window !== closing && isVisible(window));
+    const surface = effects.hasActiveFullScreenEffect
+        ? null
+        : windows.slice().reverse().find((window) => isVeilSurface(window) || window.normalWindow);
+    const targets = new Set();
+
+    if (surface && isVeilSurface(surface)) {
+        const behind = windows.slice(0, windows.indexOf(surface));
+        const owners = surface.modal ? surface.mainWindows() : null;
+        for (const window of behind) {
+            if (owners ? !owners.includes(window) : isVeilSurface(window) || window.lockScreen || window.splash)
+                continue;
+            const parameters = veilParameters(window, surface);
+            if (parameters) {
+                targets.add(window);
+                applyVeil(window, parameters);
+            }
+        }
+    }
+
+    for (const [window, animation] of veiledWindows) {
+        if (window === closing || !isVisible(window)) {
+            cancel(animation.ids);
+            veiledWindows.delete(window);
+        } else if (!targets.has(window) && !animation.leaving) {
+            animation.leaving = true;
+            if (!redirect(animation.ids, Effect.Backward))
+                veiledWindows.delete(window);
+        }
+    }
 }
 
 function track(window) {
     manage(window);
-    window.windowModalityChanged.connect(() => {
-        if (window.modal)
-            showVeil(window);
-        else
-            hideVeil(window);
-    });
-    showVeil(window);
+    window.windowModalityChanged.connect(() => updateVeil());
+    window.windowFrameGeometryChanged.connect(() => updateVeil());
+    window.windowHiddenChanged.connect(() => updateVeil());
 }
 
 for (const window of effects.stackingOrder)
     track(window);
+effects.stackingOrderChanged.connect(() => updateVeil());
+effects.activeFullScreenEffectChanged.connect(() => updateVeil());
 effects.windowAdded.connect((window) => {
     track(window);
     added(window);
+    updateVeil();
 });
 effects.windowClosed.connect((window) => {
-    hideVeil(window);
     closed(window);
+    updateVeil(window);
 });
+effects.windowDeleted.connect((window) => {
+    veiledWindows.delete(window);
+    updateVeil(window);
+});
+updateVeil();

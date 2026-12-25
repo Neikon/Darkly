@@ -34,7 +34,7 @@ The installer builds and installs DMT under `~/.local/opt/dmt` and registers its
 
 1. Sign out and sign back in to load DMT's Qt plugins.
 2. In **System Settings → Colors & Themes → Global Theme**, choose **DMT Dark** or **DMT Light**. DMT also appears individually in **Application Style**, **Plasma Style**, and **Window Decorations**. Open `dmt-settings6` for Darkly's inherited style and decoration settings, which DMT stores in `dmtrc`.
-3. Enable **Blur** in **Desktop Effects** for Frost. To try the experimental window animations and modal Veil, enable **DMT Motion** and turn off **Maximize**, **Squash**, and **Dialog Parent** to avoid duplicate effects. KWin may disable animation effects on software renderers.
+3. Enable **Blur** in **Desktop Effects** for Frost. To try the experimental window animations and Veil, enable **DMT Motion** and turn off **Maximize**, **Squash**, and **Dialog Parent** to avoid duplicate effects. KWin may disable animation effects on software renderers.
 
 To return to another theme, select it in **Global Theme** and restore your previous desktop effects. Then run `./uninstall.sh` and sign out and back in. Your DMT settings are kept in `~/.config/dmtrc`.
 
@@ -46,12 +46,12 @@ To return to another theme, select it in **Global Theme** and restore your previ
 | **Wells** | Recessed fields, groups, and slider tracks with a hairline and soft inner shading. |
 | **Frost** | Menus, tooltips, dialogs, headers, status bars, and Plasma surfaces use a 90% tint where their surface supports alpha. Blur and contrast depend on the compositor. |
 | **Glaze** | Tonal hover, checked and pressed states, with a pointer-following highlight on push buttons and a distinct fill for primary actions. |
-| **Veil** | DMT Motion softens and lightly desaturates modal parents with a KWin shader while keeping their alpha. |
+| **Veil** | A transparent KWin veil blurs and lightly desaturates the area around native dialogs, menus, drop-downs and tooltips. It fades with distance over 200 px. Modal dialogs also softly veil the rest of the blocked window. |
 | **Timing and direction** | Widget state fades and stacked-page transitions follow KDE's animation speed. Widget motion uses a critically damped curve. Stacked pages move in index order, mirrored for right-to-left layouts. |
 | **Arcs and origin** | DMT Motion uses staggered axes for window transitions and grows app popups from the pointer when it can infer their origin. KWin supplies the geometry for minimize and restore. |
 | **Iconography** | DMT ships symbolic actions at 16, 22, 32, and 48 px, plus layered folders at 32, 48, 64, and 96 px. Missing icons come from Tokamak when installed and otherwise from Breeze. |
 
-The full Tokamak behavior also involves application and compositor changes. DMT leaves app-specific list reflow, touchpad gesture physics, and the Veil around active windows and tooltips to those layers. The KWin popup effect approximates the origin and uses scaling without Tokamak's combined crop. Qt Quick coverage depends on the application's controls and the KDE platform integration.
+The full Tokamak behavior also involves application and compositor changes. DMT leaves app-specific list reflow, touchpad gesture physics, and the Veil around ordinary active windows and popups drawn inside an application surface to those layers. The KWin popup effect approximates the origin and uses scaling without Tokamak's combined crop. Qt Quick coverage depends on the application's controls and the KDE platform integration.
 
 ## Verification
 

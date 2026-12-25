@@ -3,7 +3,7 @@
     "KPlugin": {
         "Id": "dmtmotion",
         "Name": "DMT Motion",
-        "Description": "Origin-based popup motion, curved window transitions and modal Veil",
+        "Description": "Origin-based popup motion, curved window transitions and localized Veil",
         "Category": "Appearance",
         "EnabledByDefault": false,
         "License": "GPL-2.0-or-later"
