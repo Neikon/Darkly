@@ -27,10 +27,6 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ECM_MODULE_PATH}  ${CMAKE_SOURCE_DI
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(BUILD_RPMS OR BUILD_DEBS)
-    include(cmake/CPackLists.cmake)
-endif()
-
 include(CMakePackageConfigHelpers)
 include(ECMInstallIcons)
 include(KDECompilerSettings NO_POLICY_SCOPE)
@@ -182,7 +178,9 @@ function(build_qt6)
         install(DIRECTORY motion/dmtmotion DESTINATION "${KDE_INSTALL_DATADIR}/kwin/effects")
     endif()
 
-    ki18n_install(po)
+    if(NOT (BUILD_RPMS OR BUILD_DEBS))
+        ki18n_install(po)
+    endif()
 
     # create a Config.cmake and a ConfigVersion.cmake file and install them
     include(ECMSetupVersion)
@@ -195,7 +193,7 @@ function(build_qt6)
 
     set(CMAKECONFIG_INSTALL_DIR "${KDE_INSTALL_CMAKEPACKAGEDIR}/Darkly")
 
-    if (NOT FOR_FLATPAK)
+    if(NOT (FOR_FLATPAK OR BUILD_RPMS OR BUILD_DEBS))
         configure_package_config_file("${CMAKE_CURRENT_SOURCE_DIR}/DarklyConfig.cmake.in"
                                         "${CMAKE_CURRENT_BINARY_DIR}/DarklyConfig.cmake"
                                         PATH_VARS KDE_INSTALL_FULL_DATADIR
@@ -223,6 +221,10 @@ endfunction()
 
 if (NOT FOR_FLATPAK)
     build_colors()
+endif()
+
+if(BUILD_RPMS OR BUILD_DEBS)
+    include(cmake/CPackLists.cmake)
 endif()
 
 # add clang-format target for all our real source files

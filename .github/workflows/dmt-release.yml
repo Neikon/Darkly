@@ -1,0 +1,105 @@
+name: DMT packages
+
+on:
+  push:
+    branches: [DMT]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: fedora45
+            image: registry.fedoraproject.org/fedora:45
+            format: rpm
+          - target: debian13
+            image: debian:trixie
+            format: deb
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install Fedora dependencies
+        if: matrix.format == 'rpm'
+        run: |
+          dnf -y install git cmake ninja-build gcc-c++ gettext rpm-build extra-cmake-modules \
+            qt6-qtbase-devel qt6-qtdeclarative-devel kdecoration-devel \
+            kf6-kcoreaddons-devel kf6-kcolorscheme-devel kf6-kconfig-devel kf6-kguiaddons-devel \
+            kf6-ki18n-devel kf6-kiconthemes-devel kf6-kwindowsystem-devel kf6-kcmutils-devel \
+            kf6-kirigami-devel kf6-frameworkintegration-devel
+      - name: Install Debian dependencies
+        if: matrix.format == 'deb'
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git cmake ninja-build g++ gettext dpkg-dev \
+            extra-cmake-modules qt6-base-dev qt6-declarative-dev libkdecorations3-dev \
+            libkf6coreaddons-dev libkf6colorscheme-dev libkf6config-dev libkf6guiaddons-dev \
+            libkf6i18n-dev libkf6iconthemes-dev libkf6windowsystem-dev libkf6kcmutils-dev \
+            libkirigami-dev libkf6style-dev
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build, test and package
+        env:
+          FORMAT: ${{ matrix.format }}
+        run: |
+          export DMT_PACKAGE_RELEASE="$GITHUB_RUN_NUMBER.git${GITHUB_SHA:0:12}"
+          ci/build-package.sh "$FORMAT" build dist
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: dmt-${{ matrix.target }}
+          path: dist/*.${{ matrix.format }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: dmt-release-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: dmt-*
+          path: dist
+          merge-multiple: true
+      - name: Publish RPM, DEB and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: dist
+        shell: bash
+        run: |
+          shopt -s nullglob
+          rpms=(*.rpm)
+          debs=(*.deb)
+          [[ ${#rpms[@]} -eq 1 && ${#debs[@]} -eq 1 ]]
+          sha256sum "${rpms[@]}" "${debs[@]}" > SHA256SUMS
+
+          tag="dmt-$GITHUB_SHA"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              echo "Release already published for $GITHUB_SHA."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --prerelease \
+              --title "DMT · Build $GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:12}" \
+              --notes "DMT development build from [${GITHUB_SHA:0:12}]($GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA). Download the package for Fedora 45 (x86_64) or Debian 13 (amd64). SHA256SUMS contains both package checksums."
+          fi
+          gh release upload "$tag" --clobber "${rpms[@]}" "${debs[@]}" SHA256SUMS
+          gh release edit "$tag" --draft=false --latest=false
