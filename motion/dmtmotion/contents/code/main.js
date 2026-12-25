@@ -152,7 +152,7 @@ function showVeil(dialog) {
         parent.dmtVeil = set({
             window: parent,
             type: Effect.Shader,
-            shader: veilShader,
+            fragmentShader: veilShader,
             from: 0,
             to: 1,
             duration: animationTime(160),
