@@ -40,9 +40,12 @@ To return to another theme, select it in **Global Theme** and restore your previ
 
 ## Blur in Konsole and other apps
 
-DMT uses KWin's built-in **Blur** effect for Frost. In Konsole, open **Edit Current Profile → Appearance**, edit the active color scheme, and enable **Blur background** alongside background transparency. Bazzite's Vapor scheme has 90% opacity and leaves its blur setting disabled.
+DMT uses KWin's built-in **Blur** effect for Frost. An app with a translucent background also needs to request blur for its own window. DMT Motion supplies Veil separately.
 
-Better Blur DX is an optional replacement for KWin's built-in Blur. Its force-blur rules are useful for apps that lack their own blur setting. DMT Motion supplies Veil separately.
+- **Konsole.** Open **Edit Current Profile → Appearance**, edit the active color scheme, and enable **Blur background** alongside background transparency. Bazzite's Vapor scheme has 90% opacity and leaves its blur setting disabled.
+- **Zen Browser.** In `about:config`, set `zen.widget.linux.transparency` and `browser.tabs.allow_transparent_browser` to `true`. For a translucent sidebar, also set `zen.theme.acrylic-sidebar` to `true`. Restart Zen. Opaque page backgrounds still cover the desktop.
+
+With Zen 1.28b (Flatpak) on Bazzite Wayland, a transparent test page showed the desktop clearly. The browser never sent a blur request to KWin during the test, so the background stayed sharp. To blur behind Zen or similar apps, **Better Blur DX** is an optional replacement for KWin's built-in Blur. Its force-blur rules let you target individual translucent windows.
 
 ## Design coverage
 
