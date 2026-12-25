@@ -41,7 +41,7 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git cmake ninja-build g++ gettext dpkg-dev \
+          apt-get install -y --no-install-recommends ca-certificates file git cmake ninja-build g++ gettext dpkg-dev \
             extra-cmake-modules qt6-base-dev qt6-declarative-dev libkdecorations3-dev \
             libkf6coreaddons-dev libkf6colorscheme-dev libkf6config-dev libkf6guiaddons-dev \
             libkf6i18n-dev libkf6iconthemes-dev libkf6windowsystem-dev libkf6kcmutils-dev \
