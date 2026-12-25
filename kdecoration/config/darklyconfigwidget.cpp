@@ -38,7 +38,7 @@ namespace Darkly
 //_________________________________________________________
 ConfigWidget::ConfigWidget(QObject *parent, const KPluginMetaData &data, const QVariantList & /*args*/)
     : KCModule(parent, data)
-    , m_configuration(KSharedConfig::openConfig(QStringLiteral("darklyrc")))
+    , m_configuration(KSharedConfig::openConfig(QStringLiteral("dmtrc")))
     , m_changed(false)
 {
     // configuration
@@ -161,7 +161,7 @@ void ConfigWidget::save()
 
     // needed for darkly style to reload shadows
     {
-        QDBusMessage message(QDBusMessage::createSignal("/DarklyDecoration", "org.kde.Darkly.Style", "reparseConfiguration"));
+        QDBusMessage message(QDBusMessage::createSignal("/DMTDecoration", "org.kde.DMT.Style", "reparseConfiguration"));
         QDBusConnection::sessionBus().send(message);
     }
 }

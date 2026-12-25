@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "@id@",
+        "Name": "DMT @variant@",
+        "Description": "Darkly Material Tokamak",
+        "Version": "@PROJECT_VERSION@",
+        "License": "GPL-2.0-or-later",
+        "Website": "https://github.com/Neikon/Darkly/tree/DMT"
+    }
+}

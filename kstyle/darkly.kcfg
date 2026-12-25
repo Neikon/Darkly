@@ -3,7 +3,7 @@
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
 
-  <kcfgfile name="darklyrc" />
+  <kcfgfile name="dmtrc" />
 
   <!-- common options -->
   <group name="Common">
@@ -16,7 +16,7 @@
     </entry>
 
     <entry name="FloatingTitlebar" type = "Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
 
     <!-- shadow size -->
@@ -54,26 +54,26 @@
 
     <!-- corner radius -->
     <entry name="CornerRadius" type="Int">
-      <default>9</default>
+      <default>12</default>
       <min>1</min>
       <max>16</max>
     </entry>
 
     <!-- button size -->
     <entry name="ButtonHeight" type="Int">
-      <default>3</default>
+      <default>5</default>
     </entry>
 
     <entry name="ButtonWidth" type="Int">
-      <default>1</default>
+      <default>5</default>
     </entry>
 
     <entry name="MenuItemHeight" type="Int">
-    <default>4</default>
+    <default>5</default>
     </entry>
 
     <entry name="FancyMargins" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="SunkenEffect" type="Bool">
       <default>false</default>
@@ -97,7 +97,7 @@
     </entry>
 
     <entry name="AnimationsDuration" type="Int">
-      <default>250</default>
+      <default>160</default>
     </entry>
 
     <!-- line edit focus animation style -->
@@ -111,7 +111,7 @@
 
     <!-- transition flags -->
     <entry name="StackedWidgetTransitionsEnabled" type="Bool">
-      <default>false</default>
+      <default>true</default>
     </entry>
 
     <!-- busy progress bars -->
@@ -198,7 +198,7 @@
     </entry>
 
     <entry name="TabBarTabExpandFullWidth" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
 
     <entry name="TabDrawHighlight" type="Bool">
@@ -214,7 +214,7 @@
     </entry>
 
     <entry name="TabUseHighlightColor" type="Bool">
-      <default>false</default>
+      <default>true</default>
     </entry>
 
     <entry name="DisableDolphinUrlNavigatorBackground" type="Bool">
@@ -230,7 +230,7 @@
     </entry>
 
     <entry name="TabsHeight" type="Int">
-      <default>0</default>
+      <default>4</default>
     </entry>
 
     <!-- frames -->
@@ -331,7 +331,7 @@
 
     <!-- transparency -->
     <entry name="MenuOpacity" type="Int">
-      <default>100</default>
+      <default>90</default>
     </entry>
 
     <entry name="DolphinSidebarOpacity" type="Int">
@@ -353,11 +353,11 @@
     </entry>
 
     <entry name="MenuBarOpacity" type="Int">
-      <default>100</default>
+      <default>90</default>
     </entry>
 
     <entry name="ToolBarOpacity" type="Int">
-      <default>100</default>
+      <default>90</default>
     </entry>
 
     <entry name="TabBarOpacity" type="Int">

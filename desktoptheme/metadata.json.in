@@ -7,13 +7,13 @@
             }
         ],
         "Category": "Plasma Theme",
-        "Description": "Made from the 'Nostrum - Future Retro', 'ChromeOS Plasma', 'Breeze' and the 'Andromeda Plasma' themes, this style should match perfectly with the 'Darkly' application and window style.",
+        "Description": "Darkly Material Tokamak desktop surfaces",
         "EnabledByDefault": true,
-        "Id": "darkly",
+        "Id": "dmt",
         "License": "GPLv2",
-        "Name": "Darkly",
+        "Name": "DMT",
         "Version": "@PROJECT_VERSION@",
-        "Website": "https://github.com/Bali10050/Darkly"
+        "Website": "https://github.com/Neikon/Darkly/tree/DMT"
     },
     "X-Plasma-API": "5.0"
 }

@@ -25,6 +25,7 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include "darklytransitionwidget.h"
+#include "dmtmotion.h"
 
 #include <QPaintEvent>
 #include <QPainter>
@@ -72,21 +73,13 @@ QPixmap TransitionWidget::grab(QWidget *widget, QRect rect)
         return QPixmap();
 
     // initialize pixmap
-    QPixmap out(rect.size());
+    const qreal scale = widget->devicePixelRatioF();
+    QPixmap out((QSizeF(rect.size()) * scale).toSize());
+    out.setDevicePixelRatio(scale);
     out.fill(Qt::transparent);
     _paintEnabled = false;
-
-    if (testFlag(GrabFromWindow)) {
-        rect = rect.translated(widget->mapTo(widget->window(), widget->rect().topLeft()));
-        widget = widget->window();
-        out = widget->grab(rect);
-
-    } else {
-        if (!testFlag(Transparent)) {
-            grabBackground(out, widget, rect);
-        }
-        grabWidget(out, widget, rect);
-    }
+    grabBackground(out, widget, rect);
+    grabWidget(out, widget, rect);
 
     _paintEnabled = true;
 
@@ -114,77 +107,19 @@ bool TransitionWidget::event(QEvent *event)
 //________________________________________________
 void TransitionWidget::paintEvent(QPaintEvent *event)
 {
-    // fully transparent case
-    if (opacity() >= 1.0 && endPixmap().isNull())
-        return;
-    if (!_paintEnabled)
+    if (!_paintEnabled || _startPixmap.isNull() || _endPixmap.isNull())
         return;
 
-    // get rect
-    QRect rect = event->rect();
-    if (!rect.isValid())
-        rect = this->rect();
-
-    // local pixmap
-    const bool paintOnWidget(testFlag(PaintOnWidget) && !testFlag(Transparent));
-    if (!paintOnWidget) {
-        if (_currentPixmap.isNull() || _currentPixmap.size() != size()) {
-            _currentPixmap = QPixmap(size());
-        }
-    }
-
-    // fill
-    _currentPixmap.fill(Qt::transparent);
-
-    // copy local pixmap to current
-    {
-        QPainter p;
-
-        // draw end pixmap first, provided that opacity is small enough
-        if (opacity() >= 0.004 && !_endPixmap.isNull()) {
-            // faded endPixmap if parent target is transparent and opacity is
-            if (opacity() <= 0.996 && testFlag(Transparent)) {
-                fade(_endPixmap, _currentPixmap, opacity(), rect);
-                p.begin(&_currentPixmap);
-                p.setClipRect(event->rect());
-
-            } else {
-                if (paintOnWidget)
-                    p.begin(this);
-                else
-                    p.begin(&_currentPixmap);
-                p.setClipRect(event->rect());
-                p.drawPixmap(QPoint(), _endPixmap);
-            }
-
-        } else {
-            if (paintOnWidget)
-                p.begin(this);
-            else
-                p.begin(&_currentPixmap);
-            p.setClipRect(event->rect());
-        }
-
-        // draw fading start pixmap
-        if (opacity() <= 0.996 && !_startPixmap.isNull()) {
-            if (opacity() >= 0.004) {
-                fade(_startPixmap, _localStartPixmap, 1.0 - opacity(), rect);
-                p.drawPixmap(QPoint(), _localStartPixmap);
-
-            } else
-                p.drawPixmap(QPoint(), _startPixmap);
-        }
-
-        p.end();
-    }
-
-    // copy current pixmap on widget
-    if (!paintOnWidget) {
-        QPainter p(this);
-        p.setClipRect(event->rect());
-        p.drawPixmap(QPoint(0, 0), _currentPixmap);
-        p.end();
-    }
+    const qreal t = opacity();
+    const qreal travel = springProgress(t);
+    const int distance = qMin(72, width() / 3) * _direction;
+    QPainter painter(this);
+    painter.setClipRegion(event->region());
+    painter.fillRect(rect(), palette().brush(backgroundRole()));
+    painter.setOpacity(qBound<qreal>(0, 1 - t * 1.5, 1));
+    painter.drawPixmap(QPoint(qRound(-travel * distance), 0), _startPixmap);
+    painter.setOpacity(qBound<qreal>(0, (t - 1.0 / 3) * 1.5, 1));
+    painter.drawPixmap(QPoint(qRound((1 - travel) * distance), 0), _endPixmap);
 }
 
 //________________________________________________
@@ -253,37 +188,6 @@ void TransitionWidget::grabBackground(QPixmap &pixmap, QWidget *widget, QRect &r
 void TransitionWidget::grabWidget(QPixmap &pixmap, QWidget *widget, QRect &rect) const
 {
     widget->render(&pixmap, pixmap.rect().topLeft(), rect, QWidget::DrawChildren);
-}
-
-//________________________________________________
-void TransitionWidget::fade(const QPixmap &source, QPixmap &target, qreal opacity, const QRect &rect) const
-{
-    if (target.isNull() || target.size() != size()) {
-        target = QPixmap(size());
-    }
-
-    // erase target
-    target.fill(Qt::transparent);
-
-    // check opacity
-    if (opacity * 255 < 1)
-        return;
-
-    QPainter p(&target);
-    p.setClipRect(rect);
-
-    // draw pixmap
-    p.drawPixmap(QPoint(0, 0), source);
-
-    // opacity mask (0.996 corresponds to 254/255)
-    if (opacity <= 0.996) {
-        p.setCompositionMode(QPainter::CompositionMode_DestinationIn);
-        QColor color(Qt::black);
-        color.setAlphaF(opacity);
-        p.fillRect(rect, color);
-    }
-
-    p.end();
 }
 
 }

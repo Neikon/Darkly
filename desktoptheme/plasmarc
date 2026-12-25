@@ -1,5 +1,11 @@
 [BlurBehindEffect]
-enabled=false
+enabled=true
+
+[ContrastEffect]
+enabled=true
+contrast=1.1
+intensity=1.0
+saturation=0.8
 
 [Settings]
 FallbackTheme=breeze

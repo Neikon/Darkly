@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Description": "Configure the DMT window decoration",
+        "Icon": "preferences-system-windows",
+        "Name": "DMT Window Decoration",
+        "ServiceTypes": [
+            "KCModule"
+        ]
+    },
+    "X-KDE-Keywords": "Darkly,decoration",
+    "X-KDE-ParentApp": "kcontrol",
+    "X-KDE-Weight": 50
+}

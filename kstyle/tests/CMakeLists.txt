@@ -72,3 +72,12 @@ ecm_add_test(
     TEST_NAME
         opaqueinactivewindows_test${QT_MAJOR_VERSION}
 )
+
+ecm_add_test(
+    dmtstyle_test.cpp
+    LINK_LIBRARIES Qt${QT_MAJOR_VERSION}::Test Qt${QT_MAJOR_VERSION}::Widgets
+    TEST_NAME dmtstyle_test${QT_MAJOR_VERSION}
+)
+add_dependencies(dmtstyle_test${QT_MAJOR_VERSION} darkly${QT_MAJOR_VERSION})
+target_compile_definitions(dmtstyle_test${QT_MAJOR_VERSION} PRIVATE
+    DMT_STYLE_PLUGIN="$<TARGET_FILE:darkly${QT_MAJOR_VERSION}>")

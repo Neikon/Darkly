@@ -169,11 +169,17 @@ function(build_qt6)
         )
         add_subdirectory(kdecoration)
 
-        option(WITH_KWIN_EFFECT "Build the KWin effect for the floating titlebar" ON)
+        option(WITH_KWIN_EFFECT "Build the KWin effect for the floating titlebar" OFF)
         if(WITH_KWIN_EFFECT)
             find_package(KWin REQUIRED COMPONENTS kwin)
             add_subdirectory(kwineffect)
         endif()
+    endif()
+
+    if(NOT FOR_FLATPAK)
+        add_subdirectory(lookandfeel)
+        install(DIRECTORY icons/dmt DESTINATION "${KDE_INSTALL_DATADIR}/icons")
+        install(DIRECTORY motion/dmtmotion DESTINATION "${KDE_INSTALL_DATADIR}/kwin/effects")
     endif()
 
     ki18n_install(po)

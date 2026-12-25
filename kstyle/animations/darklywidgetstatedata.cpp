@@ -18,7 +18,7 @@
  *************************************************************************/
 
 #include "darklywidgetstatedata.h"
-#include "darklystyleconfigdata.h"
+#include "dmtmotion.h"
 
 namespace Darkly
 {
@@ -37,15 +37,10 @@ bool WidgetStateData::updateState(bool value, AnimationParameters parameters)
     } else {
         _state = value;
         animation().data()->setDirection((parameters & AnimationForwardOnly) ? Animation::Forward : _state ? Animation::Forward : Animation::Backward);
+        QEasingCurve curve(QEasingCurve::InOutSine);
         if (parameters & AnimationOutBack)
-            animation().data()->setEasingCurve(_state ? QEasingCurve::OutBack : QEasingCurve::InQuint);
-        else
-            animation().data()->setEasingCurve((parameters & AnimationForwardOnly) ? QEasingCurve::OutQuint
-                                                   : _state                        ? QEasingCurve::OutQuint
-                                                                                   : QEasingCurve::InQuint);
-
-        if ((parameters & AnimationLongDuration))
-            animation().data()->setDuration(StyleConfigData::animationsDuration() * 3); // FIXME find a better way to set the duration
+            curve.setCustomType(springProgress);
+        animation().data()->setEasingCurve(curve);
 
         if (!animation().data()->isRunning())
             animation().data()->start();

@@ -1,0 +1,14 @@
+[kdeglobals][KDE]
+widgetStyle=DMT
+
+[kdeglobals][General]
+ColorScheme=DMT@variant@
+accentColorFromWallpaper=true
+
+[kdeglobals][Icons]
+Theme=dmt
+
+[plasmarc][Theme]
+name=dmt
+
+@decoration@

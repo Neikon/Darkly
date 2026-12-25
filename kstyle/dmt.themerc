@@ -1,0 +1,6 @@
+[Misc]
+Name=DMT
+ConfigPage=kstyle_config/dmtstyleconfig
+Comment=Darkly Material Tokamak
+[KDE]
+WidgetStyle=DMT

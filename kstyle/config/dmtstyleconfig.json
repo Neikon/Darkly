@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Description": "Configure the DMT application style",
+        "Icon": "preferences-desktop-theme",
+        "Name": "DMT Application Style",
+        "ServiceTypes": [
+            "KCModule"
+        ]
+    },
+    "X-KDE-Keywords": "darkly,widget,style",
+    "X-KDE-ParentApp": "kcontrol",
+    "X-KDE-Weight": 50
+}

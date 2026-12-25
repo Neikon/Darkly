@@ -21,6 +21,8 @@
 #include "darklypropertynames.h"
 #include "darklystyleconfigdata.h"
 
+#include "dmtmotion.h"
+
 #include <QAbstractItemView>
 #include <QCheckBox>
 #include <QComboBox>
@@ -63,12 +65,9 @@ Animations::Animations(QObject *parent)
 //____________________________________________________________
 void Animations::setupEngines()
 {
-    // animation steps
-    AnimationData::setSteps(StyleConfigData::animationsDuration() / 1000.0 * 60);
-
-    const bool animationsEnabled(StyleConfigData::animationsEnabled());
-    const int animationsDuration(StyleConfigData::animationsDuration());
-    // const int animationsDuration( 1000 );
+    const int animationsDuration = desktopAnimationDuration(StyleConfigData::animationsDuration());
+    const bool animationsEnabled = StyleConfigData::animationsEnabled() && animationsDuration > 0;
+    AnimationData::setSteps(0);
 
     _widgetEnabilityEngine->setEnabled(animationsEnabled);
     _comboBoxEngine->setEnabled(animationsEnabled);

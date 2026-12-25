@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "dmtmotion",
+        "Name": "DMT Motion",
+        "Description": "Origin-based popup motion, curved window transitions and modal Veil",
+        "Category": "Appearance",
+        "EnabledByDefault": false,
+        "License": "GPL-2.0-or-later"
+    },
+    "X-KDE-Ordering": 55,
+    "X-Plasma-API": "javascript"
+}

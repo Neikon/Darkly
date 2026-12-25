@@ -24,7 +24,7 @@ add_library(darklydecoration MODULE
     ${darklydecoration_config_PART_FORMS_HEADERS})
 
 set_target_properties(darklydecoration PROPERTIES
-    OUTPUT_NAME org.kde.darkly
+    OUTPUT_NAME org.kde.dmt
 )
 
 target_link_libraries(darklydecoration
@@ -41,5 +41,4 @@ target_link_libraries(darklydecoration
         KDecoration3::KDecoration
 )
 install(TARGETS darklydecoration DESTINATION ${KDE_INSTALL_PLUGINDIR}/${KDECORATION_PLUGIN_DIR})
-install(FILES config/darklydecorationconfig.desktop DESTINATION  ${KDE_INSTALL_DATADIR}/kservices6)
 add_subdirectory(config)

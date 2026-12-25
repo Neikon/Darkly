@@ -37,6 +37,8 @@
 
 #include <QAbstractScrollArea>
 #include <QComboBox>
+#include <QDialog>
+#include <QStatusBar>
 #include <QEvent>
 #include <QMainWindow>
 #include <QMenu>
@@ -178,13 +180,13 @@ QRegion BlurHelper::blurRegion(QWidget *widget) const
         return QRegion();
 
     else if ((qobject_cast<QMenu *>(widget) && !widget->testAttribute(Qt::WA_X11NetWmWindowTypeMenu)) // not a detached menu
-             || widget->inherits("QComboBoxPrivateContainer")) {
+             || widget->inherits("QComboBoxPrivateContainer") || widget->inherits("QTipLabel")) {
         return roundedRegion(rect, StyleConfigData::cornerRadius() + 1, true, true, true, true);
     } else {
         // blur entire window
-        if (widget->palette().color(QPalette::Window).alpha() < 255){
-            QWidget *window = widget->window();
-            return roundedRegion(rect, StyleConfigData::cornerRadius(), false, false, false, false);
+        const bool frostDialog = qobject_cast<QDialog *>(widget) && !widget->isFullScreen() && StyleConfigData::menuOpacity() < 100;
+        if (frostDialog || widget->palette().color(QPalette::Window).alpha() < 255) {
+            return QRegion(rect);
         }
 
         // blur specific widgets
@@ -203,6 +205,10 @@ QRegion BlurHelper::blurRegion(QWidget *widget) const
                     }
                 }
             }
+
+            const auto status = widget->findChild<QStatusBar *>(QString(), Qt::FindDirectChildrenOnly);
+            if (status && status->isVisible() && StyleConfigData::toolBarOpacity() < 100)
+                region += status->geometry();
 
             QList<QToolBar *> toolbars = widget->window()->findChildren<QToolBar *>(QString(), Qt::FindDirectChildrenOnly);
             QRect mainToolbar = QRect();
@@ -440,6 +446,8 @@ void BlurHelper::update(QWidget *widget) const
         return;
 
     KWindowEffects::enableBlurBehind(widget->windowHandle(), true, region);
+    if (KWindowEffects::isEffectAvailable(KWindowEffects::BackgroundContrast))
+        KWindowEffects::enableBackgroundContrast(widget->windowHandle(), true, 1.10, 1.0, 0.80, region);
 
     // force update
     if (widget->isVisible()) {

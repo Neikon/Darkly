@@ -29,7 +29,7 @@ namespace Darkly
 //_________________________________________________
 QStyle *StylePlugin::create(const QString &key)
 {
-    if (key.toLower() == QStringLiteral("darkly")) {
+    if (key.compare(QStringLiteral("DMT"), Qt::CaseInsensitive) == 0) {
         return new Style;
     }
     return nullptr;
@@ -38,7 +38,7 @@ QStyle *StylePlugin::create(const QString &key)
 //_________________________________________________
 QStringList StylePlugin::keys() const
 {
-    return QStringList(QStringLiteral("Darkly"));
+    return QStringList(QStringLiteral("DMT"));
 }
 
 }

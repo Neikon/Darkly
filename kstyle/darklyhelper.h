@@ -308,7 +308,8 @@ public:
                            const bool mouseOver,
                            const bool enabled,
                            const AnimationMode mode = AnimationNone,
-                           const qreal opacity = AnimationData::OpacityInvalid) const;
+                           const qreal opacity = AnimationData::OpacityInvalid,
+                           const QPoint *pointer = nullptr) const;
 
     //* toolbutton frame
     void renderToolButtonFrame(QPainter *, const QRect &, const QColor &color, bool sunken) const;
@@ -337,7 +338,7 @@ public:
                         const qreal opacity) const;
 
     //* group box
-    void renderGroupBox(QPainter *, const QRect &, const QColor &color, const bool mouseOver) const;
+    void renderWell(QPainter *, const QRectF &, qreal radius, const QColor &color, const QColor &edge) const;
 
     //* checkbox
     void renderCheckBox(QPainter *,

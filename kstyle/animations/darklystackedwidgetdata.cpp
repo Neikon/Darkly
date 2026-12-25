@@ -40,8 +40,7 @@ StackedWidgetData::StackedWidgetData(QObject *parent, QStackedWidget *target, in
     connect(_target.data(), SIGNAL(currentChanged(int)), SLOT(animate()));
 
     // disable focus
-    transition().data()->setAttribute(Qt::WA_NoMousePropagation, true);
-    transition().data()->setFlag(TransitionWidget::PaintOnWidget, true);
+    transition().data()->setAttribute(Qt::WA_TransparentForMouseEvents);
 
     setMaxRenderTime(50);
 }
@@ -49,46 +48,37 @@ StackedWidgetData::StackedWidgetData(QObject *parent, QStackedWidget *target, in
 //___________________________________________________________________
 bool StackedWidgetData::initializeAnimation()
 {
-    // check enability
-    if (!(_target && _target.data()->isVisible())) {
+    if (!_target)
         return false;
-    }
 
-    // check index
-    if (_target.data()->currentIndex() == _index) {
+    const int previous = _index;
+    _index = _target->currentIndex();
+    if (previous == _index)
         return false;
-    }
 
-    // do not animate if either index or currentIndex is not valid
-    // but update _index none the less
-    if (_target.data()->currentIndex() < 0 || _index < 0) {
-        _index = _target.data()->currentIndex();
+    auto overlay = transition().data();
+    const auto incoming = _target->currentWidget();
+    const auto outgoing = _target->widget(previous);
+    overlay->endAnimation();
+    overlay->hide();
+
+    if (!enabled() || !_target->isVisible() || !incoming || !outgoing)
         return false;
-    }
 
-    // get old widget (matching _index) and initialize transition
-    if (QWidget *widget = _target.data()->widget(_index)) {
-        transition().data()->setOpacity(0);
-        startClock();
-        transition().data()->setGeometry(widget->geometry());
-        transition().data()->setStartPixmap(transition().data()->grab(widget));
-
-        _index = _target.data()->currentIndex();
-        return !slow();
-
-    } else {
-        _index = _target.data()->currentIndex();
-        return false;
-    }
+    startClock();
+    overlay->setOpacity(0);
+    overlay->setGeometry(incoming->geometry());
+    overlay->setStartPixmap(overlay->grab(outgoing));
+    overlay->setEndPixmap(overlay->grab(incoming));
+    const bool forward = _index > previous;
+    const bool rtl = _target->layoutDirection() == Qt::RightToLeft;
+    overlay->setDirection(forward != rtl ? 1 : -1);
+    return !slow() && !overlay->startPixmap().isNull() && !overlay->endPixmap().isNull();
 }
 
 //___________________________________________________________________
 bool StackedWidgetData::animate()
 {
-    // check enability
-    if (!enabled())
-        return false;
-
     // initialize animation
     if (!initializeAnimation())
         return false;
@@ -119,6 +109,7 @@ void StackedWidgetData::finishAnimation()
 
     // invalidate start widget
     transition().data()->resetStartPixmap();
+    transition().data()->resetEndPixmap();
 }
 
 //___________________________________________________________________

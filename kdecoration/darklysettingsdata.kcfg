@@ -3,7 +3,7 @@
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
-  <kcfgfile name="darklyrc"/>
+  <kcfgfile name="dmtrc"/>
 
   <!-- common options -->
   <group name="Common">
@@ -15,7 +15,7 @@
     </entry>
 
     <entry name="FloatingTitlebar" type = "Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
 
     <!-- shadow -->
@@ -41,7 +41,7 @@
     
     <!-- corner radius -->
     <entry name="CornerRadius" type = "Int">
-      <default>6</default>
+      <default>8</default>
       <min>1</min>
       <max>8</max>
     </entry>
@@ -128,7 +128,7 @@
     </entry>
 
     <entry name="AnimationsDuration" type = "Int">
-       <default>150</default>
+       <default>160</default>
     </entry>
 
     <!-- hide title bar -->
@@ -138,7 +138,7 @@
 
     <!-- transparent, blurred title bar (alpha synced to style ToolBarOpacity) -->
     <entry name="BlurTransparentTitleBar" type = "Bool">
-       <default>false</default>
+       <default>true</default>
     </entry>
 
     <!-- match inactive titlebar to active -->

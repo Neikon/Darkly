@@ -1,161 +1,83 @@
-#!/bin/env bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-QT_BUILD=$1
-SRC_DIR=$(pwd)
-BUILD_DIR="$SRC_DIR/build"
-CMAKE_OPTS=(
-    -B $BUILD_DIR
-    -S $SRC_DIR
-    -DBUILD_TESTING=OFF
-    -DCMAKE_BUILD_TYPE=Release # nothing is optimized without it
-    -Wno-dev
-    -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
+src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+prefix="$HOME/.local/opt/dmt"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+hook="$config/plasma-workspace/env/dmt.sh"
+build="${DMT_BUILD_DIR:-$src/build-dmt}"
+
+# Only these entries are exposed to the desktop. Everything else lives in the DMT prefix.
+entries=(
+    applications/dmtstyleconfig.desktop
+    applications/kcm_dmtdecoration.desktop
+    color-schemes/DMTDark.colors
+    color-schemes/DMTLight.colors
+    icons/dmt
+    icons/hicolor/scalable/apps/dmt-settings.svgz
+    kstyle/themes/dmt.themerc
+    kwin/effects/dmtmotion
+    plasma/desktoptheme/dmt
+    plasma/look-and-feel/io.github.Neikon.DMT.dark
+    plasma/look-and-feel/io.github.Neikon.DMT.light
 )
-PROJECT="darkly"
-_PROJECT="Darkly"
 
-OLD_PROJECT="lightly"
-_OLD_PROJECT="Lightly"
-
-
-build_qt6() {
-    echo " *** Building with QT6 *** "
-    remove_build
-    remove_qt6_files
-    cmake "${CMAKE_OPTS[@]}" -DBUILD_QT6=ON -DBUILD_QT5=OFF && cmake --build $BUILD_DIR -j $(nproc) && cd $BUILD_DIR && sudo cmake --install . && echo "Installation completed!" || echo "Installation failed!" && exit 1
-    cd "$SRC_DIR"
-}
-
-build_qt5() {
-    echo " *** Building with QT5 *** "
-    remove_build
-    remove_qt5_files
-    cmake "${CMAKE_OPTS[@]}" -DBUILD_QT6=OFF -DBUILD_QT5=ON && cmake --build $BUILD_DIR -j $(nproc) && cd $BUILD_DIR && sudo cmake --install . && echo "Installation completed!" || echo "Installation failed!" && exit 1
-    cd "$SRC_DIR"
-}
-
-# build using QT5 and QT6
-build_default() {
-    echo " *** Building with QT5 && QT6 *** "
-    remove_build
-    remove_qt5_files
-    remove_qt6_files
-    cmake "${CMAKE_OPTS[@]}" && cmake --build $BUILD_DIR -j $(nproc) && cd $BUILD_DIR && sudo cmake --install . && echo "Installation completed!" || echo "Installation failed!" && exit 1
-    cd "$SRC_DIR"
-}
-
-remove_build() {
-    if [ -d "$SRC_DIR/build" ]; then
-        echo "Removing existing build directory"
-        sudo rm -rf $SRC_DIR/build
+if [[ ${1:-} == --uninstall ]]; then
+    for entry in "${entries[@]}"; do
+        if [[ $(readlink -- "$data/$entry") == "$prefix/share/$entry" ]]; then
+            rm -- "$data/$entry"
+        fi
+    done
+    if [[ $(readlink -- "$HOME/.local/bin/dmt-settings6") == "$prefix/bin/dmt-settings6" ]]; then
+        rm -- "$HOME/.local/bin/dmt-settings6"
     fi
+    if [[ -f "$hook" ]] && [[ $(head -n 1 -- "$hook") == '# Installed by DMT' ]]; then
+        rm -- "$hook"
+    fi
+    if [[ -f "$prefix/.dmt-install" ]]; then
+        rm -r -- "$prefix"
+    fi
+    exit 0
+fi
 
-    cd "$SRC_DIR"
+if [[ $# -gt 1 || ( $# -eq 1 && $1 != qt6 ) ]]; then
+    printf '%s\n' 'Usage: ./install.sh [qt6 | --uninstall]' >&2
+    exit 2
+fi
+if [[ -L "$prefix" || ( -e "$prefix" && ! -f "$prefix/.dmt-install" ) ]]; then
+    printf 'DMT installation path is already in use: %s\n' "$prefix" >&2
+    exit 1
+fi
+if [[ -e "$hook" && $(head -n 1 -- "$hook") != '# Installed by DMT' ]]; then
+    printf 'DMT environment hook is already in use: %s\n' "$hook" >&2
+    exit 1
+fi
+
+link_entry() {
+    local source=$1 destination=$2
+    if [[ $(readlink -- "$destination") == "$source" || ! -e "$source" ]]; then
+        return
+    fi
+    mkdir -p -- "$(dirname -- "$destination")"
+    ln -s -- "$source" "$destination"
 }
 
-# if existing
-remove_qt6_files() {
-    files=(
-        "/usr/lib64/qt6/plugins/styles/${PROJECT}6.so*"
-        "/usr/lib/qt6/plugins/styles/${PROJECT}6.so*"
-        "/usr/share/kstyle/themes/${PROJECT}.themerc"
-        "/usr/lib64/qt6/plugins/kstyle_config/${PROJECT}styleconfig.so*"
-        "/usr/lib/qt6/plugins/kstyle_config/${PROJECT}styleconfig.so*"
-        "/usr/share/applications/${PROJECT}styleconfig.desktop"
-        "/usr/bin/${PROJECT}-settings6"
-        "/usr/share/icons/hicolor/scalable/apps/${PROJECT}-settings.svgz"
-        "/usr/lib64/lib${PROJECT}common6.so*"
-        "/usr/lib/lib${PROJECT}common6.so.*"
-        "/usr/lib64/lib${PROJECT}common6.so*"
-        "/usr/lib/lib${PROJECT}common6.so*"
-        "/usr/lib64/qt6/plugins/org.kde.kdecoration3/org.kde.${PROJECT}.so*"
-        "/usr/lib/qt6/plugins/org.kde.kdecoration3/org.kde.${PROJECT}.so*"
-        "/usr/lib64/qt6/plugins/org.kde.kdecoration3.kcm/kcm_${PROJECT}decoration.so*"
-        "/usr/lib/qt6/plugins/org.kde.kdecoration3.kcm/kcm_${PROJECT}decoration.so*"
-        "/usr/share/applications/kcm_${PROJECT}decoration.desktop"
-        "/usr/lib64/cmake/${PROJECT}/${PROJECT}Config.cmake"
-        "/usr/lib/cmake/${PROJECT}/${PROJECT}Config.cmake"
-        "/usr/lib64/cmake/${PROJECT}/${PROJECT}ConfigVersion.cmake"
-        "/usr/lib/cmake/${PROJECT}/${PROJECT}ConfigVersion.cmake"
-        "/usr/share/color-schemes/${_PROJECT}.colors"
-        /usr/lib/cmake/"${PROJECT^}"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.kde.${PROJECT}.so*"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/kstyle_config/${PROJECT}styleconfig.so*"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3.kcm/kcm_${PROJECT}decoration.so*"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/styles/${PROJECT}6.so*"
-        "/usr/lib64/qt6/plugins/styles/${OLD_PROJECT}6.so*"
-        "/usr/lib/qt6/plugins/styles/${OLD_PROJECT}6.so*"
-        "/usr/share/kstyle/themes/${OLD_PROJECT}.themerc"
-        "/usr/lib64/qt6/plugins/kstyle_config/${OLD_PROJECT}styleconfig.so*"
-        "/usr/lib/qt6/plugins/kstyle_config/${OLD_PROJECT}styleconfig.so*"
-        "/usr/share/applications/${OLD_PROJECT}styleconfig.desktop"
-        "/usr/bin/${OLD_PROJECT}-settings6"
-        "/usr/share/icons/hicolor/scalable/apps/${OLD_PROJECT}-settings.svgz"
-        "/usr/lib64/lib${OLD_PROJECT}common6.so*"
-        "/usr/lib/lib${OLD_PROJECT}common6.so.*"
-        "/usr/lib64/lib${OLD_PROJECT}common6.so*"
-        "/usr/lib/lib${OLD_PROJECT}common6.so*"
-        "/usr/lib64/qt6/plugins/org.kde.kdecoration3/org.kde.${OLD_PROJECT}.so*"
-        "/usr/lib/qt6/plugins/org.kde.kdecoration3/org.kde.${OLD_PROJECT}.so*"
-        "/usr/lib64/qt6/plugins/org.kde.kdecoration3.kcm/kcm_${OLD_PROJECT}decoration.so*"
-        "/usr/lib/qt6/plugins/org.kde.kdecoration3.kcm/kcm_${OLD_PROJECT}decoration.so*"
-        "/usr/share/applications/kcm_${OLD_PROJECT}decoration.desktop"
-        "/usr/lib64/cmake/${OLD_PROJECT}/${OLD_PROJECT}Config.cmake"
-        "/usr/lib/cmake/${OLD_PROJECT}/${OLD_PROJECT}Config.cmake"
-        "/usr/lib64/cmake/${PROJECT}/${OLD_PROJECT}ConfigVersion.cmake"
-        "/usr/lib/cmake/${OLD_PROJECT}/${OLD_PROJECT}ConfigVersion.cmake"
-        "/usr/share/color-schemes/${_OLD_PROJECT}.colors"
-        /usr/lib/cmake/"${OLD_PROJECT^}"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.kde.${OLD_PROJECT}.so*"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/kstyle_config/${OLD_PROJECT}styleconfig.so*"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3.kcm/kcm_${OLD_PROJECT}decoration.so*"
-        "/usr/lib/x86_64-linux-gnu/qt6/plugins/styles/${OLD_PROJECT}6.so*"
-        "/usr/share/kservices6/${PROJECT}decorationconfig.desktop"
-    )
+cmake -S "$src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_QT5=OFF -DBUILD_QT6=ON -DWITH_DECORATIONS=ON -DWITH_KWIN_EFFECT=OFF \
+    -DCMAKE_INSTALL_PREFIX="$prefix" -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins
+cmake --build "$build" --parallel "${DMT_BUILD_JOBS:-2}"
+mkdir -p -- "$prefix"
+touch -- "$prefix/.dmt-install"
+cmake --install "$build"
 
-    for f in ${files[@]}; do
-        sudo rm -rf "$f"
-    done
-}
-
-# if existing
-remove_qt5_files() {
-    files=(
-        "/usr/lib64/qt5/plugins/styles/${PROJECT}5.so*"
-        "/usr/lib/qt5/plugins/styles/${PROJECT}5.so*"
-        "/usr/lib64/lib${PROJECT}common5.so*"
-        "/usr/lib/lib${PROJECT}common5.so*"
-        "/usr/lib64/lib${PROJECT}common5.so*"
-        "/usr/lib/lib${PROJECT}common5.so*"
-        "/usr/lib64/qt/plugins/styles/${PROJECT}5.so*"
-        "/usr/lib/x86_64-linux-gnu/qt5/plugins/styles/${PROJECT}5.so*"
-        "/usr/lib64/qt5/plugins/styles/${OLD_PROJECT}5.so*"
-        "/usr/lib/qt5/plugins/styles/${OLD_PROJECT}5.so*"
-        "/usr/lib64/lib${OLD_PROJECT}common5.so*"
-        "/usr/lib/lib${OLD_PROJECT}common5.so*"
-        "/usr/lib64/lib${OLD_PROJECT}common5.so*"
-        "/usr/lib/lib${OLD_PROJECT}common5.so*"
-        "/usr/lib64/qt/plugins/styles/${OLD_PROJECT}5.so*"
-        "/usr/lib/x86_64-linux-gnu/qt5/plugins/styles/${OLD_PROJECT}5.so*"
-    )
-
-    for f in ${files[@]}; do
-        sudo rm -rf "$f"
-    done
-}
-
-case "$QT_BUILD" in
-qt5 | QT5)
-    build_qt5
-    ;;
-qt6 | QT6)
-    build_qt6
-    ;;
-remove)
-    remove_qt5_files
-    remove_qt6_files
-    ;;
-*)
-    build_default
-    ;;
-esac
+for entry in "${entries[@]}"; do
+    link_entry "$prefix/share/$entry" "$data/$entry"
+done
+link_entry "$prefix/bin/dmt-settings6" "$HOME/.local/bin/dmt-settings6"
+mkdir -p -- "$(dirname -- "$hook")"
+cat > "$hook" <<'ENV'
+# Installed by DMT
+export QT_PLUGIN_PATH="$HOME/.local/opt/dmt/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+ENV
+printf '%s\n' 'DMT installed. Sign out and back in, then select DMT Dark or DMT Light in Global Theme.'

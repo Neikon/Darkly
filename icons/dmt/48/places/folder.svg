@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 32 32">
+<style id="current-color-scheme">.ColorScheme-Highlight{color:#8e9ddd}</style>
+<linearGradient id="top" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<path class="ColorScheme-Highlight" fill="currentColor" d="M4 4h7l3 3h14q2 0 2 2v15q0 2-2 2H4q-2 0-2-2V6q0-2 2-2z"/>
+<path fill="#000" fill-opacity=".4" d="M4 4h7l3 3h14q2 0 2 2v15q0 2-2 2H4q-2 0-2-2V6q0-2 2-2z"/>
+<rect class="ColorScheme-Highlight" fill="currentColor" x="2" y="10" width="28" height="18" rx="2"/>
+<rect fill="#000" fill-opacity=".1" x="2" y="10" width="28" height="18" rx="2"/>
+<rect fill="url(#top)" x="2" y="10" width="28" height="18" rx="2"/>
+<path d="M4 10.5h24" stroke="white" stroke-opacity=".1"/><path d="M4 27.5h24" stroke="black" stroke-opacity=".1"/>
+</svg>

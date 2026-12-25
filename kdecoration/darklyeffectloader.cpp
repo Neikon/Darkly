@@ -41,7 +41,7 @@ extern void kRegisterStaticPluginFunction(const QString &pluginId, const QString
 namespace
 {
 // the plugin's id, which is the base name of its file, see kwineffect/CMakeLists.txt
-const QString s_name = QStringLiteral("floatingTitlebar");
+const QString s_name = QStringLiteral("dmtFloatingTitlebar");
 const QString s_folder = QStringLiteral("kwin/effects/plugins");
 
 // What an effect was built with is at the end of the name of its interface

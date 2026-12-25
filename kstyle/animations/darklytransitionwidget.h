@@ -51,36 +51,10 @@ public:
     //* constructor
     TransitionWidget(QWidget *parent, int duration);
 
-    //*@name flags
-    //@{
-    enum Flag {
-        None = 0,
-        GrabFromWindow = 1 << 0,
-        Transparent = 1 << 1,
-        PaintOnWidget = 1 << 2
-    };
-
-    Q_DECLARE_FLAGS(Flags, Flag)
-
-    void setFlags(Flags value)
+    void setDirection(int direction)
     {
-        _flags = value;
+        _direction = direction;
     }
-
-    void setFlag(Flag flag, bool value = true)
-    {
-        if (value)
-            _flags |= flag;
-        else
-            _flags &= (~flag);
-    }
-
-    bool testFlag(Flag flag) const
-    {
-        return _flags.testFlag(flag);
-    }
-
-    //@}
 
     //* duration
     void setDuration(int duration)
@@ -152,7 +126,6 @@ public:
     void setEndPixmap(QPixmap pixmap)
     {
         _endPixmap = pixmap;
-        _currentPixmap = pixmap;
     }
 
     //* start
@@ -160,14 +133,6 @@ public:
     {
         return _endPixmap;
     }
-
-    //* current
-    const QPixmap &currentPixmap() const
-    {
-        return _currentPixmap;
-    }
-
-    //@}
 
     //* grap pixmap
     QPixmap grab(QWidget * = nullptr, QRect = QRect());
@@ -214,9 +179,6 @@ protected:
     //* grab widget
     void grabWidget(QPixmap &, QWidget *, QRect &) const;
 
-    //* fade pixmap
-    void fade(const QPixmap &source, QPixmap &target, qreal opacity, const QRect &) const;
-
     //* apply step
     qreal digitize(const qreal &value) const
     {
@@ -228,7 +190,7 @@ protected:
 
 private:
     //* Flags
-    Flags _flags = None;
+    int _direction = 1;
 
     //* paint enabled
     static bool _paintEnabled;
@@ -240,13 +202,11 @@ private:
     QPixmap _startPixmap;
 
     //* animation starting pixmap
-    QPixmap _localStartPixmap;
 
     //* animation starting pixmap
     QPixmap _endPixmap;
 
     //* current pixmap
-    QPixmap _currentPixmap;
 
     //* current state opacity
     qreal _opacity = 0;

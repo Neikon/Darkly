@@ -1227,70 +1227,32 @@ void Helper::renderButtonFrame(QPainter *painter,
                                const bool mouseOver,
                                const bool enabled,
                                const AnimationMode mode,
-                               const qreal opacity) const
+                               const qreal opacity,
+                               const QPoint *pointer) const
 {
-    // setup painter
-    painter->setRenderHint(QPainter::Antialiasing, true);
 
-    painter->setPen(Qt::NoPen);
+    const QRectF shape(rect.adjusted(2, 2, -2, -2));
+    if (shape.isEmpty())
+        return;
 
-    // reduce the size of the actual button, the rest will be the shadow
-    QRectF frameRect(rect.adjusted(Metrics::Frame_FrameWidth, Metrics::Frame_FrameWidth, -Metrics::Frame_FrameWidth, -Metrics::Frame_FrameWidth));
-    qreal radius(frameRadius() - qreal(Metrics::Frame_FrameWidth));
+    const qreal radius = qMin(shape.width(), shape.height()) * (sunken ? 0.30 : 0.50);
+    const auto text = palette.color(QPalette::ButtonText);
+    const auto ink = hasFocus ? palette.color(QPalette::HighlightedText) : text;
+    const auto edge = hasFocus ? focusColor(palette) : alphaColor(text, 0.18);
+    const qreal hover = mode == AnimationHover ? qBound<qreal>(0, opacity, 1) : qreal(mouseOver);
 
-    if (sunken) {
-        frameRect.translate(0, 1);
-        renderBoxShadow(painter, frameRect, 0, 1, 2, radius, focusColor(palette));
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setBrush(KColorUtils::mix(color, ink, sunken ? 0.17 : 0.07 * hover));
+    painter->setPen(QPen(edge, hasFocus && enabled ? 2 : 1));
+    painter->drawRoundedRect(shape, radius, radius);
 
-    } else if (enabled && color.alphaF() == 1) { // shadow
-
-        if (mouseOver || hasFocus) {
-            // frameRect.translate( 0, -1 ); feels cheap without animations
-
-            renderBoxShadow(painter, frameRect, 0, 1, 6, radius, color);
-
-        } else
-            renderBoxShadow(painter, frameRect, 0, 1, 3, radius, color);
-    }
-
-    // content
-    if (color.isValid())
-        painter->setBrush(sunken ? focusColor(palette).darker(110) : mouseOver ? color.lighter(hasFocus ? 102 : 105) : color);
-
-    else
-        painter->setBrush(Qt::NoBrush);
-
-    // render
-    painter->drawRoundedRect(frameRect, radius, radius);
-
-    if (isDarkTheme(palette) && enabled)
-        topHighlight(painter, frameRect, radius);
-
-    // pressed animation
-    if (mode == AnimationPressed) {
-        QRegion oldRegion(painter->clipRegion());
-        // constrain ripple effect area
-        painter->setClipRect(frameRect, Qt::IntersectClip);
-
-        // ripple color
-        painter->setBrush(alphaColor(color.darker(200), sunken ? 0.5 : 0.5 * (1 - opacity)));
-
-        // Pythagorean theorem
-        int finalRadius = qCeil(qSqrt(qPow(frameRect.width() / 2, 2) + qPow(frameRect.height() / 2, 2)));
-
-        // the animaiton looks choppy if the initial radius is 0, we choose something else
-        int initRadius = qCeil(frameRect.height() / 2);
-        painter->drawEllipse(frameRect.center(), initRadius + (finalRadius - initRadius) * opacity, initRadius + (finalRadius - initRadius) * opacity);
-        painter->setClipRegion(oldRegion);
-
-    }
-
-    // pressed button background when animation is done
-    else if (sunken && mouseOver) {
-        // fix kcharselect combobox sunken: use the same background color when combobox is sunken
-        const auto fc = focusColor(palette);
-        painter->setBrush(alphaColor(fc.darker(200), 0.5));
-        painter->drawRoundedRect(frameRect, radius, radius);
+    if (enabled && hover > 0) {
+        QRadialGradient light(pointer ? QPointF(*pointer) : shape.center(), qBound<qreal>(24, shape.width() * 0.65, 110));
+        light.setColorAt(0, alphaColor(ink, 0.18 * hover));
+        light.setColorAt(1, alphaColor(ink, 0));
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(light);
+        painter->drawRoundedRect(shape.adjusted(1, 1, -1, -1), radius - 1, radius - 1);
     }
 }
 
@@ -1467,62 +1429,11 @@ void Helper::renderLineEditFade(QPainter *painter,
                                 const AnimationMode mode,
                                 const qreal opacity) const
 {
-    painter->setRenderHint(QPainter::Antialiasing);
 
-    const QRect baseRect(rect.adjusted(Metrics::Frame_FrameWidth, Metrics::Frame_FrameWidth, -Metrics::Frame_FrameWidth, -Metrics::Frame_FrameWidth));
-    const qreal baseRadius(frameRadius(PenWidth::NoPen, -1));
-
-    qreal focus(hasFocus ? 1 : 0);
-    if (mode == AnimationFocus && opacity >= 0) {
-        focus = qBound<qreal>(0, opacity, 1);
-    }
-
-    // the frame shrinks by one pixel when focused
-    const qreal shrink(hasFocus ? 1 : 0);
-    const QRectF frameRect(QRectF(baseRect).adjusted(shrink, shrink, -shrink, -shrink));
-    const qreal radius(baseRadius - shrink);
-
-    painter->setPen(Qt::NoPen);
-    if (enabled) {
-        const qreal painterOpacity(painter->opacity());
-
-        // unfocused shadow fades out as the focused look fades in
-        if (focus < 1) {
-            painter->setOpacity(painterOpacity * (1 - focus));
-            renderBoxShadow(painter, baseRect, 0, 1, 5, baseRadius, background, frameRect, radius);
-        }
-
-        if (focus > 0) {
-            painter->setOpacity(painterOpacity * focus);
-            renderBoxShadow(painter, baseRect.adjusted(1, 1, -1, -1), 0, 1, 7, baseRadius, background, frameRect, radius);
-            renderLineEditOutline(painter,
-                                  QRectF(baseRect).adjusted(-1, -1, 1, 1),
-                                  baseRadius + 1,
-                                  alphaColor(outline, 0.6),
-                                  background,
-                                  frameRect,
-                                  radius);
-        }
-
-        painter->setOpacity(painterOpacity);
-    }
-
-    // set brush
-    if (background.isValid())
-        painter->setBrush(background);
-    else
-        painter->setBrush(Qt::NoBrush);
-
-    // render
-    painter->drawRoundedRect(frameRect, radius, radius);
-
-    // fade out the regular outline when the focus highlight is showing
-    if (enabled && focus < 1 && StyleConfigData::fullOutline() && isDarkTheme(palette)) {
-        painter->save();
-        painter->setOpacity(painter->opacity() * (1 - focus));
-        topHighlight(painter, frameRect, radius);
-        painter->restore();
-    }
+    const QRectF shape = QRectF(rect).adjusted(2.5, 2.5, -2.5, -2.5);
+    const qreal focus = !enabled ? 0 : mode == AnimationFocus && opacity >= 0 ? qBound<qreal>(0, opacity, 1) : qreal(hasFocus);
+    const QColor edge = KColorUtils::mix(alphaColor(palette.color(QPalette::Text), 0.28), outline, focus);
+    renderWell(painter, shape, frameRadius(PenWidth::NoPen, -3), background, edge);
 }
 
 //______________________________________________________________________________
@@ -1662,40 +1573,20 @@ void Helper::renderLineEditWipe(QPainter *painter,
 }
 
 //______________________________________________________________________________
-void Helper::renderGroupBox(QPainter *painter, const QRect &rect, const QColor &color, const bool mouseOver) const
+void Helper::renderWell(QPainter *painter, const QRectF &rect, qreal radius, const QColor &color, const QColor &edge) const
 {
-    Q_UNUSED(mouseOver)
-    painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(Qt::NoPen);
 
-    QRectF frameRect(rect.adjusted(Metrics::Frame_FrameWidth, Metrics::Frame_FrameWidth, -Metrics::Frame_FrameWidth, -Metrics::Frame_FrameWidth));
-    qreal radius(frameRadius(PenWidth::NoPen, -1));
+    if (rect.isEmpty())
+        return;
 
-    // draw shadow
-    /*if( mouseOver ) {
-
-        renderBoxShadow( painter, frameRect, CustomShadowParams( QPoint( 0, 1 ), 7, QColor(0,0,0,125) ), radius );
-        renderOutline( painter, frameRect, radius, 6);
-    }
-    else {*/
-    renderBoxShadow(painter, frameRect, 0, 1, 4, radius, color);
-    renderOutline(painter, frameRect, radius, 6);
-    //}
-    painter->setPen(Qt::NoPen);
-
-    // set brush
-    if (color.isValid())
-        painter->setBrush(color);
-    else
-        painter->setBrush(Qt::NoBrush);
-
-    // render
-    painter->drawRoundedRect(frameRect, radius, radius);
-
-    /*if( mouseOver ) {
-        painter->setBrush(QColor(255, 255, 255, 30));
-        painter->drawRoundedRect( frameRect, radius, radius );
-    }*/
+    QLinearGradient inset(rect.topLeft(), rect.bottomLeft());
+    inset.setColorAt(0, KColorUtils::mix(color, QColor(Qt::black), 0.14));
+    inset.setColorAt(qMin<qreal>(1, 5 / rect.height()), color);
+    inset.setColorAt(1, color);
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setPen(QPen(edge, 1));
+    painter->setBrush(inset);
+    painter->drawRoundedRect(rect, radius, radius);
 }
 
 //______________________________________________________________________________
@@ -2024,31 +1915,9 @@ void Helper::renderRadioButton(QPainter *painter,
 //______________________________________________________________________________
 void Helper::renderSliderGroove(QPainter *painter, const QRect &rect, const QColor &color) const
 {
-    // setup painter
-    painter->setRenderHint(QPainter::Antialiasing, true);
 
-    const QRectF baseRect(rect);
-    const qreal radius(0.5 * static_cast<qreal>(Metrics::Slider_GrooveThickness));
-
-    // content
-    if (color.isValid()) {
-        if (color.alpha() == 255) {
-            QColor c = color;
-            QLinearGradient gradient(rect.topLeft(), rect.bottomRight());
-
-            c.setHsv(color.hue() < 5 ? 0 : color.hue() - 5, color.saturation(), color.value());
-            gradient.setColorAt(0, c);
-
-            c.setHsv(color.hue() + 5, color.saturation(), color.value());
-            gradient.setColorAt(1, c);
-
-            painter->setBrush(gradient);
-        } else
-            painter->setBrush(color);
-
-        painter->setPen(Qt::NoPen);
-        painter->drawRoundedRect(baseRect, radius, radius);
-    }
+    renderWell(painter, QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5),
+               qMin(rect.width(), rect.height()) / 2.0, color, QColor(0, 0, 0, 30));
 }
 
 //______________________________________________________________________________

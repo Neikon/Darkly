@@ -21,6 +21,7 @@
  */
 
 #include "darklydecoration.h"
+#include "dmtmotion.h"
 
 #include "config-darkly.h"
 #include "darkly.h"
@@ -354,8 +355,8 @@ QColor Decoration::titleBarColor() const
     }
 
     if (m_internalSettings->blurTransparentTitleBar()) {
-        const KConfigGroup style = KSharedConfig::openConfig(QStringLiteral("darklyrc"))->group(QStringLiteral("Style"));
-        int opacity = style.readEntry("ToolBarOpacity", 100);
+        const KConfigGroup style = KSharedConfig::openConfig(QStringLiteral("dmtrc"))->group(QStringLiteral("Style"));
+        int opacity = style.readEntry("ToolBarOpacity", 90);
         // the style paints the toolbar opaque in inactive windows with OpaqueInactiveWindows
         if (!c->isActive() && style.readEntry("OpaqueInactiveWindows", false))
             opacity = 100;
@@ -840,7 +841,7 @@ void Decoration::reconfigure()
     setScaledCornerRadius();
 
     // animation
-    m_animation->setDuration(0);
+    m_animation->setDuration(desktopAnimationDuration(m_internalSettings->animationsDuration()));
 
     // borders
     recalculateBorders();

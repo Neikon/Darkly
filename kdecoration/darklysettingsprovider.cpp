@@ -33,7 +33,7 @@ SettingsProvider *SettingsProvider::s_self = nullptr;
 
 //__________________________________________________________________
 SettingsProvider::SettingsProvider()
-    : m_config(KSharedConfig::openConfig(QStringLiteral("darklyrc")))
+    : m_config(KSharedConfig::openConfig(QStringLiteral("dmtrc")))
 {
     reconfigure();
 }

@@ -19,6 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "darklybutton.h"
+#include "dmtmotion.h"
 
 #include <KColorScheme>
 #include <KColorUtils>
@@ -514,14 +515,14 @@ void Button::reconfigure()
         break;
     }
 
-    m_animation->setDuration(d->internalSettings()->animationsDuration());
+    m_animation->setDuration(desktopAnimationDuration(d->internalSettings()->animationsDuration()));
 }
 
 //__________________________________________________________________
 void Button::updateAnimationState(bool hovered)
 {
     auto d = qobject_cast<Decoration *>(decoration());
-    if (!(d && d->internalSettings()->animationsEnabled()))
+    if (!(d && d->internalSettings()->animationsEnabled()) || m_animation->duration() <= 0)
         return;
 
     m_animation->setDirection(hovered ? QAbstractAnimation::Forward : QAbstractAnimation::Backward);

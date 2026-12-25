@@ -43,6 +43,7 @@
 #include <QDBusConnection>
 #include <QDial>
 #include <QDialog>
+#include <QStatusBar>
 #include <QDialogButtonBox>
 #include <QDockWidget>
 #include <QFormLayout>
@@ -211,15 +212,15 @@ Style::Style()
     // use DBus connection to update on darkly configuration change
     auto dbus = QDBusConnection::sessionBus();
     dbus.connect(QString(),
-                 QStringLiteral("/DarklyStyle"),
-                 QStringLiteral("org.kde.Darkly.Style"),
+                 QStringLiteral("/DMTStyle"),
+                 QStringLiteral("org.kde.DMT.Style"),
                  QStringLiteral("reparseConfiguration"),
                  this,
                  SLOT(configurationChanged()));
 
     dbus.connect(QString(),
-                 QStringLiteral("/DarklyDecoration"),
-                 QStringLiteral("org.kde.Darkly.Style"),
+                 QStringLiteral("/DMTDecoration"),
+                 QStringLiteral("org.kde.DMT.Style"),
                  QStringLiteral("reparseConfiguration"),
                  this,
                  SLOT(configurationChanged()));
@@ -260,7 +261,7 @@ void Style::updateDolphinSelectionStyle()
 {
     const QString name = (_isDolphin && StyleConfigData::newDolphinSelectionStyle())
         ? QStringLiteral("breeze")
-        : QStringLiteral("darkly");
+        : QStringLiteral("dmt");
     setObjectName(name);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     auto setNameFunc = get(QStyle_setName());
@@ -372,6 +373,14 @@ void Style::polish(QApplication *app)
 void Style::polish(QPalette &palette)
 {
     ParentStyleClass::polish(palette);
+    for (const auto group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
+        const auto accent = palette.color(group, QPalette::Highlight);
+        for (const auto role : {QPalette::Window, QPalette::Base, QPalette::AlternateBase, QPalette::Button, QPalette::ToolTipBase}) {
+            const auto base = palette.color(group, role);
+            if (palette.brush(group, role).style() == Qt::SolidPattern && base.alpha() == 255)
+                palette.setColor(group, role, KColorUtils::mix(base, accent, 0.035));
+        }
+    }
     _helper->keepTranslucent(palette);
 }
 
@@ -1030,6 +1039,8 @@ void Style::polish(QWidget *widget)
 
     } else if (widget->inherits("QTipLabel")) {
         setTranslucentBackground(widget);
+        if (StyleConfigData::menuOpacity() < 100)
+            _blurHelper->registerWidget(widget, _isDolphin);
 
     } else if (qobject_cast<QMainWindow *>(widget)) {
         widget->setAttribute(Qt::WA_StyledBackground);
@@ -1088,7 +1099,8 @@ bool Style::isTranslucentWindow(const QWidget *widget) const
     }
 
     // register blur is required even in konsole
-    if (!_helper->shouldWindowHaveAlpha(widget->palette(), _isDolphin) && !_isBarsOpaque)
+    const bool frostDialog = qobject_cast<const QDialog *>(widget) && StyleConfigData::menuOpacity() < 100;
+    if (!frostDialog && !_helper->shouldWindowHaveAlpha(widget->palette(), _isDolphin) && !_isBarsOpaque)
         return false;
 
     if (qobject_cast<const QMenu *>(widget) || qobject_cast<const QLabel *>(widget) // a floating label, as in Filelight
@@ -1209,7 +1221,10 @@ void Style::renderWindowBackground(QWidget *widget, const QRegion &region) const
 
         QPainter painter(widget);
         painter.setClipRegion(region);
-        painter.fillRect(widget->rect(), brush.color());
+        auto color = brush.color();
+        if (qobject_cast<QDialog *>(widget) && !widget->isFullScreen())
+            color.setAlphaF(qMin(color.alphaF(), StyleConfigData::menuOpacity() / 100.0));
+        painter.fillRect(widget->rect(), color);
 
     } else if (brush.style() == Qt::SolidPattern && brush.color().alpha() < 255 && !widget->testAttribute(Qt::WA_NoSystemBackground)
                && !widget->testAttribute(Qt::WA_OpaquePaintEvent)
@@ -2072,6 +2087,19 @@ bool Style::drawWidgetPrimitive(const QStyleOption *option, QPainter *painter, c
     if (mw && mw == mw->window()) {
         painter->save();
 
+        const auto group = mw->isActiveWindow() ? QPalette::Active : QPalette::Inactive;
+        if (const auto status = mw->findChild<QStatusBar *>(QString(), Qt::FindDirectChildrenOnly); status && status->isVisible()) {
+            auto color = _toolsAreaManager->palette().color(group, QPalette::Window);
+            if (_helper->hasAlphaChannel(mw)) {
+                color.setAlphaF(effectiveOpacity(StyleConfigData::toolBarOpacity(), mw) / 100.0);
+                painter->setCompositionMode(QPainter::CompositionMode_Source);
+            }
+            painter->fillRect(status->geometry(), color);
+            painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
+            painter->setPen(_helper->separatorColor(_toolsAreaManager->palette()));
+            painter->drawLine(status->geometry().topLeft(), status->geometry().topRight());
+        }
+
         auto rect = _toolsAreaManager->toolsAreaRect(*mw);
 
         // no separator, there is nothing but the window decoration above
@@ -2363,6 +2391,9 @@ bool Style::eventFilter(QObject *object, QEvent *event)
 {
     if (object->isWidgetType()) {
         auto widget(static_cast<QWidget *>(object));
+        if (event->type() == QEvent::HoverMove && qobject_cast<QPushButton *>(widget))
+            widget->update();
+
         if (event->type() == QEvent::Paint) {
             if (widget->isWindow())
                 renderWindowBackground(widget, static_cast<QPaintEvent *>(event)->region());
@@ -4830,7 +4861,7 @@ bool Style::drawFrameLineEditPrimitive(const QStyleOption *option, QPainter *pai
                 if (!isVisible) {
                     // breadcrumb view not editable location
                     if (StyleConfigData::toolBarOpacity() < 100) {
-                        background.setAlphaF(StyleConfigData::toolBarOpacity() / 100);
+                        background.setAlphaF(StyleConfigData::toolBarOpacity() / 100.0);
                     }
                     // URL location path
                     QLineEdit *dolphinLineEdit = widget->findChild<QLineEdit *>();
@@ -5018,7 +5049,8 @@ bool Style::drawFrameGroupBoxPrimitive(const QStyleOption *option, QPainter *pai
      */
 
     painter->setClipRegion(option->rect);
-    _helper->renderGroupBox(painter, option->rect, background, false);
+    _helper->renderWell(painter, QRectF(option->rect).adjusted(3.5, 3.5, -3.5, -3.5), _helper->frameRadius(),
+                        background, _helper->alphaColor(palette.color(QPalette::WindowText), 0.16));
 
     return true;
 }
@@ -5221,33 +5253,24 @@ bool Style::drawPanelButtonCommandPrimitive(const QStyleOption *option, QPainter
     const bool sunken(state & (State_On | State_Sunken));
     const bool flat(buttonOption->features & QStyleOptionButton::Flat);
 
-    // update animation state
-    // mouse over takes precedence over focus
-    _animations->widgetStateEngine().updateState(widget, AnimationPressed, sunken, AnimationForwardOnly | AnimationLongDuration);
-    //_animations->widgetStateEngine().updateState( widget, AnimationFocus, hasFocus && !mouseOver );
+    auto &engine = _animations->widgetStateEngine();
+    engine.updateState(widget, AnimationHover, mouseOver);
+    const auto mode = engine.isAnimated(widget, AnimationHover) ? AnimationHover : AnimationNone;
+    const auto opacity = engine.opacity(widget, AnimationHover);
+    const auto &palette = option->palette;
+    const bool primary = enabled && (buttonOption->features & QStyleOptionButton::DefaultButton);
 
-    const AnimationMode mode(_animations->widgetStateEngine().buttonAnimationMode(widget));
-    const qreal opacity(_animations->widgetStateEngine().buttonOpacity(widget));
-
-    if (flat) {
-        // define colors and render
-        const auto &palette(option->palette);
-        const auto color(_helper->toolButtonColor(palette, mouseOver, hasFocus, sunken, opacity, mode));
+    if (flat && !primary && !hasFocus) {
+        const auto color = _helper->toolButtonColor(palette, mouseOver, false, sunken, opacity, mode);
         _helper->renderToolButtonFrame(painter, rect, color, sunken);
-
     } else {
-        // update button color from palette in case button is default
-        QPalette palette(option->palette);
-        if (enabled && buttonOption->features & QStyleOptionButton::DefaultButton) {
-            const auto button(palette.color(QPalette::Button));
-            const auto base(palette.color(QPalette::Base));
-            palette.setColor(QPalette::Button, KColorUtils::mix(button, base, 0.7));
-        }
-
-        const auto background(_helper->buttonBackgroundColor(palette, mouseOver, hasFocus, sunken, opacity, mode));
-
-        // render
-        _helper->renderButtonFrame(painter, rect, background, palette, hasFocus, sunken, mouseOver, enabled, mode, opacity);
+        const bool accented = primary || (enabled && (state & State_On));
+        const auto background = palette.color(accented ? QPalette::Highlight : QPalette::Button);
+        const QPoint pointer = widget ? widget->mapFromGlobal(QCursor::pos()) : rect.center();
+        QPalette glazePalette = palette;
+        if (accented)
+            glazePalette.setColor(QPalette::ButtonText, palette.color(QPalette::HighlightedText));
+        _helper->renderButtonFrame(painter, rect, background, glazePalette, hasFocus, sunken, mouseOver, enabled, mode, opacity, &pointer);
     }
 
     return true;
@@ -5409,7 +5432,7 @@ bool Style::drawPanelMenuPrimitive(const QStyleOption *option, QPainter *painter
     const auto outline(_helper->isDarkTheme(palette) ? QColor(255, 255, 255, 30) : QColor());
     const bool hasAlpha(_helper->hasAlphaChannel(widget));
     // auto background( _helper->frameBackgroundColor( palette ) );
-    auto background(palette.color(QPalette::Base));
+    auto background(palette.color(QPalette::ToolTipBase));
 
     painter->save();
 
@@ -5434,11 +5457,14 @@ bool Style::drawPanelTipLabelPrimitive(const QStyleOption *option, QPainter *pai
     }
 
     const auto &palette(option->palette);
-    const auto &background = palette.color(QPalette::ToolTipBase);
-    // const auto outline( KColorUtils::mix( palette.color( QPalette::ToolTipBase ), palette.color( QPalette::ToolTipText ), 0.25 ) );
-    const bool hasAlpha(_helper->hasAlphaChannel(widget));
-
-    _helper->renderMenuFrame(painter, option->rect, background, QColor(), hasAlpha);
+    auto background = palette.color(QPalette::ToolTipBase);
+    const bool hasAlpha = _helper->hasAlphaChannel(widget);
+    if (hasAlpha) {
+        background.setAlphaF(StyleConfigData::menuOpacity() / 100.0);
+        painter->setCompositionMode(QPainter::CompositionMode_Source);
+    }
+    const auto edge = _helper->alphaColor(palette.color(QPalette::ToolTipText), 0.18);
+    _helper->renderMenuFrame(painter, option->rect, background, edge, hasAlpha);
     return true;
 }
 
@@ -5969,28 +5995,9 @@ bool Style::drawPushButtonLabelControl(const QStyleOption *option, QPainter *pai
     const bool hasText(!buttonOption->text.isEmpty());
     const bool hasIcon((showIconsOnPushButtons() || flat || !hasText) && !buttonOption->icon.isNull());
 
-    // contents
-    auto contentsRect(rect);
-    if (sunken && !flat)
-        contentsRect.translate(0, 1);
-    // else if ( mouseOver && !flat ) contentsRect.translate(0, -1);
-
-    // color role
-    QPalette::ColorRole textRole;
-    if (flat) {
-        if (hasFocus && sunken)
-            textRole = QPalette::HighlightedText;
-        else
-            textRole = QPalette::WindowText;
-
-    } else if (hasFocus || (hasFocus && mouseOver))
-        textRole = QPalette::HighlightedText;
-    // Fixes kinfocentor energy tab "Charge Percentage" button color error
-    // when the button is checked, the text label should be a light color (HighlightedText)
-    else if (state & State_On)
-        textRole = QPalette::HighlightedText;
-    else
-        textRole = QPalette::ButtonText;
+    auto contentsRect = rect;
+    const bool accented = enabled && ((buttonOption->features & QStyleOptionButton::DefaultButton) || (state & State_On));
+    const auto textRole = accented ? QPalette::HighlightedText : flat ? QPalette::WindowText : QPalette::ButtonText;
 
     // menu arrow
     if (buttonOption->features & QStyleOptionButton::HasMenu) {
@@ -7884,7 +7891,7 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
     Corners backgroundCorners;
 
     // store tab shape
-    Side side;
+    Side side = SideTop;
 
     if (StyleConfigData::oldTabbar()) {
         switch (tabOption->shape) {
