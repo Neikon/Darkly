@@ -38,6 +38,12 @@ The installer builds and installs DMT under `~/.local/opt/dmt` and registers its
 
 To return to another theme, select it in **Global Theme** and restore your previous desktop effects. Then run `./uninstall.sh` and sign out and back in. Your DMT settings are kept in `~/.config/dmtrc`.
 
+## Blur in Konsole and other apps
+
+DMT uses KWin's built-in **Blur** effect for Frost. In Konsole, open **Edit Current Profile → Appearance**, edit the active color scheme, and enable **Blur background** alongside background transparency. Bazzite's Vapor scheme has 90% opacity and leaves its blur setting disabled.
+
+Better Blur DX is an optional replacement for KWin's built-in Blur. Its force-blur rules are useful for apps that lack their own blur setting. DMT Motion supplies Veil separately.
+
 ## Design coverage
 
 | Tokamak idea | DMT implementation |
