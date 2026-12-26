@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "gtkpalette.h"
 
+#include <KConfig>
+#include <KConfigGroup>
 #include <QFile>
 #include <QFileInfo>
+#include <QLockFile>
 #include <QSaveFile>
 #include <QStandardPaths>
 
@@ -98,8 +101,13 @@ bool gtkPaletteEnabled()
     return false;
 }
 
-bool applyGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity)
+static bool updateGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity, bool refreshOnly)
 {
+    QLockFile lock(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/dmt-gtk-palette.lock"));
+    if (!lock.tryLock(500))
+        return false;
+    if (refreshOnly && !gtkPaletteEnabled())
+        return true;
     std::array<Stylesheet, 2> styles;
     if (!prepareStylesheet(3, enabled, opacity, styles[0]) || !prepareStylesheet(4, enabled, opacity, styles[1]))
         return false;
@@ -116,5 +124,18 @@ bool applyGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity)
         }
     }
     return true;
+}
+bool applyGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity)
+{
+    return updateGtkPalette(enabled, opacity, false);
+}
+
+void refreshGtkPalette()
+{
+    const KConfig config(QStringLiteral("dmtrc"), KConfig::NoGlobals);
+    const auto style = config.group("Style");
+    updateGtkPalette(true,
+                     {style.readEntry("GtkWindowOpacity", 100), style.readEntry("GtkHeaderOpacity", 100), style.readEntry("GtkPopupOpacity", 100)},
+                     true);
 }
 }

@@ -20,7 +20,8 @@ namespace
 {
 const QString themeRoot = QStringLiteral("plasma/desktoptheme/");
 const QString baseTheme = QStringLiteral("dmt");
-const QString themePrefix = QStringLiteral("dmt-panel-");
+const QString legacyThemePrefix = QStringLiteral("dmt-panel-");
+const QString themePrefix = QStringLiteral("dmt-panel-v2-");
 const QString asset = QStringLiteral("widgets/panel-background.svg");
 const QString metadataFile = QStringLiteral("metadata.json");
 const QString opacityKey = QStringLiteral("X-DMT-Panel-Opacity");
@@ -43,11 +44,12 @@ QJsonObject metadata(const QDir &theme)
 
 std::optional<int> managedOpacity(const QString &name)
 {
-    if (!name.startsWith(themePrefix))
+    const auto &prefix = name.startsWith(themePrefix) ? themePrefix : legacyThemePrefix;
+    if (!name.startsWith(prefix))
         return std::nullopt;
     bool valid = false;
-    const auto opacity = name.mid(themePrefix.size()).toInt(&valid);
-    if (!valid || opacity < 0 || opacity > 100 || name != themePrefix + QString::number(opacity))
+    const auto opacity = name.mid(prefix.size()).toInt(&valid);
+    if (!valid || opacity < 0 || opacity > 100 || name != prefix + QString::number(opacity))
         return std::nullopt;
     const QDir folder(userThemes().filePath(name));
     if (QFileInfo(folder.absolutePath()).isSymLink() || metadata(folder).value(opacityKey).toInt(-1) != opacity)
@@ -154,8 +156,23 @@ bool applyPlasmaPanelOpacity(int opacity)
     theme.writeEntry("name", target, KConfig::Notify);
     if (theme.readEntry("name", QString{}) != target || !config.sync())
         return false;
-    if (previous)
-        QDir(userThemes().filePath(current)).removeRecursively();
+    // Keep the previous style while Plasma processes the theme change.
+    const QDir root = userThemes();
+    for (const auto &name : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        if (name != current && name != target && managedOpacity(name))
+            QDir(root.filePath(name)).removeRecursively();
+    }
     return true;
 }
+void refreshPlasmaPanelStyle()
+{
+    const KConfig config(QStringLiteral("plasmarc"), KConfig::NoGlobals);
+    const auto name = config.group("Theme").readEntry("name", QString{});
+    if (name.startsWith(legacyThemePrefix) && !name.startsWith(themePrefix)) {
+        const auto opacity = managedOpacity(name);
+        if (opacity)
+            applyPlasmaPanelOpacity(*opacity);
+    }
+}
+
 }

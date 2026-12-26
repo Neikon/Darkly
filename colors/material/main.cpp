@@ -1,3 +1,6 @@
+#include "../../kstyle/config/gtkpalette.h"
+#include "../../kstyle/config/plasmapanelopacity.h"
+
 #include <KConfig>
 #include <KConfigGroup>
 
@@ -457,8 +460,11 @@ int main(int argc, char **argv)
         return selfTest() ? 0 : 1;
 #endif
     KConfig state(QStringLiteral("dmt-material-colorsrc"), KConfig::SimpleConfig);
-    if (args == QStringList{QStringLiteral("--watch")})
+    if (args == QStringList{QStringLiteral("--watch")}) {
+        Darkly::refreshPlasmaPanelStyle();
+        Darkly::refreshGtkPalette();
         return watchPalette(state, app) ? 0 : 1;
+    }
     if (args.size() == 2 && args.first() == QLatin1String("--select")
         && (args.last() == QLatin1String("fixed") || args.last() == QLatin1String("pastel") || args.last() == QLatin1String("material"))) {
         const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);

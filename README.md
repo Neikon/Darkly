@@ -30,6 +30,9 @@ cd DMT
 
 The installer builds and installs DMT under `~/.local/opt/dmt` and registers its assets for the current Plasma user. Set `DMT_BUILD_DIR` to reuse an out-of-tree build directory and `DMT_BUILD_JOBS` to change the build parallelism.
 
+DMT uses softly outlined, rounded surfaces across its Plasma style, Qt controls and optional GTK palette. Hover and selected states use the active palette to distinguish controls, fields, tabs and tasks.
+
+
 ## Activate
 
 1. Sign out and sign back in to load DMT's Qt plugins.

@@ -233,7 +233,6 @@ public:
                        const QColor &background) const;
 
     //* outline for widgets
-    void renderOutline(QPainter *painter, const QRectF &rect, const int radius, const int outlineStrength) const;
 
     //* shadow for widgets
     void renderBoxShadow(QPainter *painter, const QRectF &rect, const int xOffset, const int yOffset, const int blurRadius, const int cornerRadius) const
@@ -268,35 +267,9 @@ public:
                          const qreal coveredRadius,
                          const Corners corners = AllCorners) const;
 
-    //* shadow for ellipses
-    void renderEllipseShadow(QPainter *,
-                             const QRectF &,
-                             QColor color,
-                             const int size,
-                             const float param1,
-                             const float param2,
-                             const int xOffset,
-                             const int yOffset,
-                             const bool outline = false,
-                             const int outlineStrength = 0) const;
-
-    //* shadow for ellipses that paint a \p background, there is nothing below of what is \p covered
-    void renderEllipseShadow(QPainter *,
-                             const QRectF &,
-                             const QColor &color,
-                             const int size,
-                             const float param1,
-                             const float param2,
-                             const int xOffset,
-                             const int yOffset,
-                             const bool outline,
-                             const int outlineStrength,
-                             const QColor &background,
-                             const QRectF &covered) const;
-
-    //* top outline highlight in dark themes
-    void topHighlight(QPainter *, const QRectF &, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
-    void topHighlight(QPainter *, const QRectF &, Corners, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
+    //* Thin, uniform surface outline
+    void renderSurfaceOutline(QPainter *, const QRectF &, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
+    void renderSurfaceOutline(QPainter *, const QRectF &, Corners, const qreal radius, const QColor &color = QColor(255, 255, 255, 30)) const;
     void renderOutlineLine(QPainter *, const QRectF &, const QPalette &, Qt::Edges anchoredEdges = Qt::Edges(), Qt::Edges trimmedEdges = Qt::Edges()) const;
 
     //* button frame
@@ -366,7 +339,7 @@ public:
 
     //* slider handle
     //* \p behind is a copy of the pixels in \p rect without the groove, which would be visible through translucent handles otherwise
-    void renderSliderHandle(QPainter *, const QRect &rect, const QColor &, const bool focus, bool sunken, const QImage &behind) const;
+    void renderSliderHandle(QPainter *, const QRect &rect, const QPalette &, const QColor &, const bool focus, bool sunken, const QImage &behind) const;
 
     //* dial groove
     void renderDialGroove(QPainter *, const QRect &, const QColor &, qreal first, qreal last) const;
@@ -525,24 +498,12 @@ protected:
                             const qreal opacity) const;
 
     void renderLineEditWipeLayer(QPainter *,
-                                 const QRect &rect,
+                                 const QRect &,
                                  const QRectF &frameRect,
-                                 const QColor &background,
                                  const QColor &outline,
                                  const qreal radius,
-                                 const qreal backgroundRadius,
                                  const qreal progress,
-                                 const qreal layerOpacity,
-                                 const int outlineGrow) const;
-
-    //* outline of a focused line edit, the \p background is going to be painted in \p frameRect
-    void renderLineEditOutline(QPainter *,
-                               const QRectF &,
-                               const qreal radius,
-                               const QColor &color,
-                               const QColor &background,
-                               const QRectF &frameRect,
-                               const qreal frameRadius) const;
+                                 const qreal layerOpacity) const;
 
     //* pixmap from the cache, or the image that is returned by \p render
     template<class Render>

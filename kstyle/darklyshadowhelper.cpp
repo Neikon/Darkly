@@ -235,11 +235,13 @@ TileSet ShadowHelper::shadowTiles(QWidget *widget)
         return c;
     };
 
-    const QColor color = StyleConfigData::shadowColor();
+    const QColor configuredShadow = StyleConfigData::shadowColor();
+    const bool paletteShadow = configuredShadow == QColor(Qt::black);
+    const QColor color = paletteShadow ? widget->palette().color(QPalette::Window).darker(130) : configuredShadow;
 
     // shadowIntensity {Low, Medium, High, Maximum}
     const qreal intensityParams = lookupIntensityParams(StyleConfigData::shadowIntensity());
-    const qreal strength = static_cast<qreal>(StyleConfigData::shadowStrength() * intensityParams) / 255.0;
+    const qreal strength = StyleConfigData::shadowStrength() * intensityParams * (paletteShadow ? 0.65 : 1.0) / 255.0;
 
     const QSize boxSize =
         BoxShadowRenderer::calculateMinimumBoxSize(params.shadow1.radius).expandedTo(BoxShadowRenderer::calculateMinimumBoxSize(params.shadow2.radius));
@@ -273,15 +275,6 @@ TileSet ShadowHelper::shadowTiles(QWidget *widget)
     painter.setBrush(Qt::black);
     painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
     painter.drawRoundedRect(outerRect - margins, frameRadius, frameRadius);
-
-    // // Draw outline.
-    painter.setPen(withOpacity(Qt::black, 0.1 * strength));
-    painter.setBrush(Qt::NoBrush);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-    painter.drawRoundedRect(outerRect - margins, frameRadius - 1, frameRadius - 1);
-
-    // We're done.
-    painter.end();
 
     const QPoint innerRectTopLeft = outerRect.center();
     _shadowTiles = TileSet(QPixmap::fromImage(shadowTexture), innerRectTopLeft.x(), innerRectTopLeft.y(), 1, 1);

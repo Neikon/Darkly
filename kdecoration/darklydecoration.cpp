@@ -209,18 +209,6 @@ static qreal contentRadius(const Decoration *decoration, const InternalSettingsP
     return KDecoration3::snapToPixelGrid(radius * spacing, decoration->window()->scale());
 }
 
-// The line along the bottom of a floating title bar, and along the edges of the content
-static constexpr QColor EdgeLine(0, 0, 0, 25);
-
-// The highlight along the top of the title bar, and of the content if that is turned on
-static constexpr QColor TopHighlight(255, 255, 255, 30);
-
-// Whether there is such a highlight: only on a dark title bar, and if it is enabled
-static bool hasTopHighlight(const Decoration *decoration, const InternalSettingsPtr &settings)
-{
-    return settings->drawHighlight() && qGray(decoration->titleBarColor().rgb()) < 130;
-}
-
 // Whether what is behind the window shows through what the decoration paints,
 // which is the only thing that blur is there for
 static bool paintsTranslucent(const Decoration *decoration, const InternalSettingsPtr &settings)
@@ -444,12 +432,10 @@ bool Decoration::init()
         const bool round = !maximized && !blurRegion().isEmpty();
         setProperty("darklyShownMaximized", maximized);
         setProperty("darklyContentFill", fill);
-        setProperty("darklyContentLine", maximized ? QColor() : EdgeLine);
-        QColor topLine = maximized ? QColor() : EdgeLine;
-        if (0 && !maximized && hasTopHighlight(this, m_internalSettings)) { // TODO: replace 0 with the future setting, 1 turns it on
-            topLine = TopHighlight;
-        }
-        setProperty("darklyContentTopLine", topLine);
+        QColor line = fontColor();
+        line.setAlphaF(0.13);
+        setProperty("darklyContentLine", maximized ? QColor() : line);
+        setProperty("darklyContentTopLine", maximized ? QColor() : line);
         setProperty("darklyBlurShape", round ? floatingTitleBar(this, m_internalSettings) : QRectF());
         setProperty("darklyBlurRadius", m_scaledCornerRadius);
         setProperty("darklyContentRadius", contentRadius(this, m_internalSettings, m_scaledCornerRadius));
@@ -1282,9 +1268,6 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     const bool maximized = paintedMaximized(this, m_internalSettings);
     const QColor titleBarColor = this->titleBarColor();
     QRectF rect(QPointF(0, 0), QSizeF(size().width(), borderTop()));
-    QBrush frontBrush;
-    QBrush backBrush(titleBarColor);
-
     if (!rect.intersects(repaintRegion)) {
         return;
     }
@@ -1309,54 +1292,13 @@ void Decoration::paintTitleBar(QPainter *painter, const QRectF &repaintRegion)
     auto s = settings();
     painter->drawPath(*m_titleBarPath);
 
-    // top highlight
-    if (hasTopHighlight(this, m_internalSettings)) {
-        if (maximized || !s->isAlphaChannelSupported()) {
-            painter->setPen(TopHighlight);
-            painter->drawLine(m_titleRect.topLeft(), m_titleRect.topRight() - QPointF(1, 0));
-
-        } else if (!c->isShaded()) {
-            const QRect copy = m_titleRect.toRect().adjusted(isLeftEdge() ? -m_scaledCornerRadius : 0,
-                                                            isTopEdge() ? -m_scaledCornerRadius : 0,
-                                                            isRightEdge() ? m_scaledCornerRadius : 0,
-                                                            m_scaledCornerRadius);
-
-            QPixmap pix = QPixmap(copy.width(), copy.height());
-            pix.fill(Qt::transparent);
-
-            QPainter p(&pix);
-            p.setRenderHint(QPainter::Antialiasing);
-            p.setPen(Qt::NoPen);
-            p.setBrush(TopHighlight);
-            p.drawRoundedRect(copy, m_scaledCornerRadius, m_scaledCornerRadius);
-
-            p.setBrush(Qt::black);
-            p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
-            p.drawRoundedRect(copy.adjusted(0, 1, 0, 3), m_scaledCornerRadius, m_scaledCornerRadius);
-
-            painter->drawPixmap(copy, pix);
-        }
-    }
-
-    // same as highlight, but now a shadow
-    if (m_internalSettings->floatingTitlebar() && !maximized && s->isAlphaChannelSupported()) {
-        const QRect r(QPoint(0, 0), m_titleRect.size().toSize());
-
-        QPixmap pix(r.size());
-        pix.fill(Qt::transparent);
-
-        QPainter p(&pix);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(Qt::NoPen);
-        p.setBrush(EdgeLine);
-        p.drawRoundedRect(r, m_scaledCornerRadius, m_scaledCornerRadius);
-
-        p.setBrush(Qt::black);
-        p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
-        p.drawRoundedRect(r.adjusted(0, -3, 0, -1), m_scaledCornerRadius, m_scaledCornerRadius);
-        p.end();
-
-        painter->drawPixmap(m_titleRect.topLeft(), pix);
+    if (m_internalSettings->floatingTitlebar() && m_internalSettings->drawHighlight() && !maximized && s->isAlphaChannelSupported()) {
+        QColor edge = fontColor();
+        edge.setAlphaF(0.16);
+        painter->setClipPath(*m_titleBarPath, Qt::IntersectClip);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(edge, 2));
+        painter->drawPath(*m_titleBarPath);
     }
 
     painter->restore();
@@ -1486,8 +1428,11 @@ void Decoration::createShadow()
     }
     ShadowKey key;
     key.size = m_internalSettings->shadowSize();
-    key.strength = m_internalSettings->shadowStrength();
-    key.color = m_internalSettings->shadowColor().rgba();
+    const QColor configuredShadow = m_internalSettings->shadowColor();
+    const bool paletteShadow = configuredShadow == QColor(Qt::black);
+    const QColor shadowColor = paletteShadow ? titleBarColor().darker(130) : configuredShadow;
+    key.color = shadowColor.rgba();
+    key.strength = qRound(m_internalSettings->shadowStrength() * (paletteShadow ? 0.75 : 1.0));
     key.radius = m_scaledCornerRadius;
     // A maximized window has no gap and no round corners to cut the shadow to. KWin
     // draws none when it is maximized in both directions, but does when it is in
@@ -1551,7 +1496,6 @@ void Decoration::createShadow()
     shadowRenderer.setBoxSize(boxSize);
 
     const qreal strength = static_cast<qreal>(key.strength) / 255.0;
-    const QColor shadowColor = m_internalSettings->shadowColor();
     shadowRenderer.addShadow(params.shadow1.offset, params.shadow1.radius, withOpacity(shadowColor, params.shadow1.opacity * strength));
     shadowRenderer.addShadow(params.shadow2.offset, params.shadow2.radius, withOpacity(shadowColor, params.shadow2.opacity * strength));
 

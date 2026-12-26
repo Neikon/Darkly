@@ -92,7 +92,7 @@
        <item row="3" column="0">
         <widget class="QCheckBox" name="_sunkenEffect">
          <property name="text">
-          <string>Float and sunken effect on checkboxes and radio buttons</string>
+          <string>Stronger pressed state on checkboxes and radio buttons</string>
          </property>
         </widget>
        </item>
@@ -1076,25 +1076,12 @@
           </widget>
          </item>
          <item>
-          <widget class="QRadioButton" name="_topHighlight">
-           <property name="text">
-            <string>Highlight on top</string>
-           </property>
-           <property name="checked">
-            <bool>true</bool>
-           </property>
-           <attribute name="buttonGroup">
-            <string notr="true">buttonGroup</string>
-           </attribute>
-          </widget>
-         </item>
-         <item>
           <widget class="QRadioButton" name="_fullOutline">
            <property name="toolTip">
-            <string>Draw a light outline around buttons, inputs, and the selected tab</string>
+            <string>Draw a thin outline around selected tabs and framed surfaces</string>
            </property>
            <property name="text">
-            <string>Full outline</string>
+            <string>Subtle outline</string>
            </property>
            <attribute name="buttonGroup">
             <string notr="true">buttonGroup</string>
@@ -1104,7 +1091,7 @@
          <item>
           <widget class="QRadioButton" name="_noOutline">
            <property name="text">
-            <string>No outline</string>
+            <string>No optional outlines</string>
            </property>
            <attribute name="buttonGroup">
             <string notr="true">buttonGroup</string>

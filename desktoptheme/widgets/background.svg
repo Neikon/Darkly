@@ -1,296 +1,79 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   width="142"
-   height="142"
-   version="1"
-   id="svg9"
-   xmlns:xlink="http://www.w3.org/1999/xlink"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <defs
-     id="rounded">
-    <style
-       type="text/css"
-       id="current-color-scheme">
-        .ColorScheme-Text {
-        color:#eff0f1;
-        }
-        .ColorScheme-NegativeText {
-        color:#da4453;
-        }
-        .ColorScheme-Highlight {
-        color:#3daee9;
-        }
-        .ColorScheme-Background {
-        color:#31363b;
-      }
-      .ColorScheme-ButtonBackground {
-        color:#444c53;
-      }
-    </style>
-    <linearGradient
-       id="linearGradient985">
-      <stop
-         style="stop-color:#000000;stop-opacity:1"
-         offset="0"
-         id="stop1" />
-      <stop
-         style="stop-color:#000000;stop-opacity:0"
-         offset="1"
-         id="stop2" />
-    </linearGradient>
-    <radialGradient
-       id="radialGradient987"
-       cx="129.71"
-       cy="144.271"
-       r="11"
-       fx="129.71"
-       fy="144.271"
-       gradientTransform="matrix(1.8641918,-1.8641918,2.1818194,2.1818194,-372.5768,-23.969379)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <linearGradient
-       id="linearGradient995"
-       x1="148"
-       x2="148"
-       y1="143"
-       y2="128.5"
-       gradientTransform="matrix(1.9999998,0,0,1.9999998,-73.999963,-238.99996)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <linearGradient
-       id="linearGradient1003"
-       x1="148"
-       x2="148"
-       y1="143"
-       y2="128.5"
-       gradientTransform="matrix(0,1.9999998,-1.9999998,0,551.99997,-208.99996)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <linearGradient
-       id="linearGradient1007"
-       x1="148"
-       x2="148"
-       y1="143"
-       y2="128.5"
-       gradientTransform="matrix(0,1.9999998,1.9999998,0,-103.99996,-208.99996)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <linearGradient
-       id="linearGradient1022"
-       x1="148"
-       x2="148"
-       y1="143"
-       y2="128.5"
-       gradientTransform="matrix(1.9999998,0,0,-1.9999998,-73.999963,416.99997)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <radialGradient
-       id="radialGradient876"
-       cx="129.71"
-       cy="144.271"
-       r="11"
-       fx="129.71"
-       fy="144.271"
-       gradientTransform="matrix(-1.8641918,-1.8641918,-2.1818194,2.1818194,820.5768,-23.969379)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <radialGradient
-       id="radialGradient882"
-       cx="129.71"
-       cy="144.271"
-       r="11"
-       fx="129.71"
-       fy="144.271"
-       gradientTransform="matrix(1.8641918,1.8641918,2.1818194,-2.1818194,-372.5768,201.96938)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-    <radialGradient
-       id="radialGradient884"
-       cx="129.71"
-       cy="144.271"
-       r="11"
-       fx="129.71"
-       fy="144.271"
-       gradientTransform="matrix(-1.8641918,1.8641918,-2.1818194,-2.1818194,820.5768,201.96938)"
-       gradientUnits="userSpaceOnUse"
-       xlink:href="#linearGradient985" />
-  </defs>
-  <rect
-     id="hint-tile-center"
-     style="fill:#ff0000"
-     width="7"
-     height="7"
-     x="0"
-     y="-7" />
-  <rect
-     id="center"
-     style="fill:currentColor;stroke-width:0.492959"
-     class="ColorScheme-Background"
-     width="39.43663"
-     height="39.43663"
-     x="15.281688"
-     y="15.281687" />
-  <g
-     id="topright"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       id="shadow-topright"
-       style="opacity:1;fill:url(#radialGradient876)"
-       d="M 295,18.000002 V 49 h -7 C 288,37 276,25 264,25 v -6.999998 z" />
-    <path
-       id="path2"
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       d="m 264,25 v 24 h 24 A 24,24 0 0 0 264,25 Z" />
-    <path
-       id="path11"
-       style="fill:#ffffff;opacity:0.3"
-       class="ColorScheme-Background"
-       d="M 264.00087 25.000953 L 264.00087 27.029525 A 24 24 0 0 1 287.91583 48.999112 L 287.99903 48.999112 A 24 24 0 0 0 264.00087 25.000953 z " />
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="104" viewBox="0 0 72 104">
+  <style id="current-color-scheme" type="text/css">
+    .ColorScheme-Background { color: #242831; }
+    .ColorScheme-ViewBackground { color: #191d25; }
+    .ColorScheme-Text { color: #edf1fa; }
+    .ColorScheme-ButtonBackground { color: #303746; }
+    .ColorScheme-ButtonText { color: #edf1fa; }
+    .ColorScheme-Highlight { color: #90b8ee; }
+    .ColorScheme-NeutralText { color: #ffd28b; }
+    .ColorScheme-TooltipBackground { color: #242831; }
+    .ColorScheme-TooltipText { color: #edf1fa; }
+  </style>
+  <g id="topleft" transform="translate(0 0)">
+    <path d="M 10 10 H 0 A 10 10 0 0 1 10 0 Z" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <path d="M 10 0 A 10 10 0 0 0 0 10 H 1 A 9 9 0 0 1 10 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <g
-     id="top"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       style="opacity:1;fill:url(#linearGradient995)"
-       d="m 184,17.999998 v 6.999998 h 80 v -6.999998 z"
-       id="path3" />
-    <rect
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       width="80"
-       height="24"
-       x="184"
-       y="25"
-       id="rect3" />
-    <path
-       id="rect10"
-       style="fill:#ffffff;opacity:0.3"
-       class="ColorScheme-Background"
-       d="M 183.99908 25.000953 L 183.99908 27.029525 L 264.00087 27.029525 L 264.00087 25.000953 L 183.99908 25.000953 z " />
+  <g id="top" transform="translate(10 0)">
+    <rect width="24" height="10" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <rect x="0" y="0" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <g
-     id="topleft"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       id="shadow-topleft"
-       style="opacity:1;fill:url(#radialGradient987)"
-       d="M 153,18.000002 V 49 h 7 c 0,-12 12,-24 24,-24 v -6.999998 z" />
-    <path
-       id="path4"
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       d="m 184,25 a 24,24 0 0 0 -24,24 h 24 z" />
-    <path
-       id="path1"
-       style="fill:#ffffff;opacity:0.3"
-       class="ColorScheme-Background"
-       d="M 183.99908 25.000953 A 24 24 0 0 0 160.00092 48.999112 L 160.08413 48.999112 A 24 24 0 0 1 183.99908 27.029525 L 183.99908 25.000953 z " />
+  <g id="topright" transform="translate(34 0)">
+    <path transform="rotate(90 10 0)" d="M 10 0 H 0 A 10 10 0 0 1 10 -10 Z" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <path transform="rotate(90 10 0)" d="M 10 -10 A 10 10 0 0 0 0 0 H 1 A 9 9 0 0 1 10 -9 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <g
-     id="bottomright"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       id="shadow-bottomright"
-       style="opacity:1;fill:url(#radialGradient884)"
-       d="m 295,160 v -31 h -7 c 0,12 -12,24 -24,24 v 7 z" />
-    <path
-       id="path5"
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       d="m 264,129 v 24 a 24,24 0 0 0 24,-24 z" />
+  <g id="left" transform="translate(0 10)">
+    <rect width="10" height="24" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <rect x="0" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <g
-     id="bottom"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       style="opacity:1;fill:url(#linearGradient1022)"
-       d="m 184,153 v 7 h 80 v -7 z"
-       id="path6" />
-    <rect
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       width="80"
-       height="24"
-       x="184"
-       y="-153"
-       transform="scale(1,-1)"
-       id="rect6" />
+  <g id="center" transform="translate(10 10)">
+    <rect width="24" height="24" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
   </g>
-  <g
-     id="bottomleft"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       id="shadow-bottomleft"
-       style="opacity:1;fill:url(#radialGradient882)"
-       d="m 153,160 v -31 h 7 c 0,12 12,24 24,24 v 7 z" />
-    <path
-       id="path7"
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       d="m 160,129 a 24,24 0 0 0 24,24 v -24 z" />
+  <g id="right" transform="translate(34 10)">
+    <rect width="10" height="24" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <rect x="9" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <g
-     id="left"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       style="opacity:1;fill:url(#linearGradient1007)"
-       d="M 153,48.999996 V 129 h 7 V 48.999996 Z"
-       id="path8" />
-    <rect
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       width="80"
-       height="24"
-       x="49"
-       y="-184"
-       transform="rotate(90)"
-       id="rect8" />
+  <g id="bottomleft" transform="translate(0 34)">
+    <path transform="rotate(-90 0 10)" d="M 0 10 H -10 A 10 10 0 0 1 0 0 Z" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <path transform="rotate(-90 0 10)" d="M 0 0 A 10 10 0 0 0 -10 10 H -9 A 9 9 0 0 1 0 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <g
-     id="right"
-     transform="matrix(0.49295774,0,0,0.49295774,-75.422522,-8.8732416)">
-    <path
-       style="opacity:1;fill:url(#linearGradient1003)"
-       d="M 288,48.999996 V 129 h 7 V 48.999996 Z"
-       id="path9" />
-    <rect
-       style="fill:currentColor"
-       class="ColorScheme-Background"
-       width="80"
-       height="24"
-       x="49"
-       y="-288"
-       transform="rotate(90)"
-       id="rect9" />
+  <g id="bottom" transform="translate(10 34)">
+    <rect width="24" height="10" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <rect x="0" y="9" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
   </g>
-  <rect
-     id="hint-top-margin"
-     style="fill:#ff0000;stroke-width:0.492959"
-     width="3.9436619"
-     height="11.830988"
-     x="33.028183"
-     y="-1.46609e-06" />
-  <rect
-     id="hint-left-margin"
-     style="fill:#ff0000;stroke-width:0.492959"
-     width="11.830988"
-     height="3.9436619"
-     x="0"
-     y="33.028179" />
-  <rect
-     id="hint-right-margin"
-     style="fill:#ff0000;stroke-width:0.492959"
-     width="11.830988"
-     height="3.9436619"
-     x="58.169006"
-     y="33.028179" />
-  <rect
-     id="hint-bottom-margin"
-     style="fill:#ff0000;stroke-width:0.492959"
-     width="3.9436619"
-     height="11.830988"
-     x="33.028183"
-     y="58.169006" />
+  <g id="bottomright" transform="translate(34 34)">
+    <path transform="rotate(180 0 0)" d="M 0 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Background" style="opacity:0.97;fill:currentColor"/>
+    <path transform="rotate(180 0 0)" d="M 0 -10 A 10 10 0 0 0 -10 0 H -9 A 9 9 0 0 1 0 -9 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.13"/>
+  </g>
+  <rect id="hint-top-margin" x="48" y="0" width="1" height="6" fill="#ff00ff"/>
+  <rect id="hint-bottom-margin" x="48" y="0" width="1" height="6" fill="#ff00ff"/>
+  <rect id="hint-left-margin" x="48" y="0" width="6" height="1" fill="#ff00ff"/>
+  <rect id="hint-right-margin" x="48" y="0" width="6" height="1" fill="#ff00ff"/>
+  <g id="mask-topleft" transform="translate(0 50)">
+    <path d="M 10 10 H 0.6 A 9.4 9.4 0 0 1 10 0.6 Z" fill="#000000"/>
+  </g>
+  <g id="mask-top" transform="translate(10 50)">
+    <rect width="24" height="10" fill="#000000"/>
+  </g>
+  <g id="mask-topright" transform="translate(34 50)">
+    <path transform="rotate(90 10 0)" d="M 10 0 H 0.6 A 9.4 9.4 0 0 1 10 -9.4 Z" fill="#000000"/>
+  </g>
+  <g id="mask-left" transform="translate(0 60)">
+    <rect width="10" height="24" fill="#000000"/>
+  </g>
+  <g id="mask-center" transform="translate(10 60)">
+    <rect width="24" height="24" fill="#000000"/>
+  </g>
+  <g id="mask-right" transform="translate(34 60)">
+    <rect width="10" height="24" fill="#000000"/>
+  </g>
+  <g id="mask-bottomleft" transform="translate(0 84)">
+    <path transform="rotate(-90 0 10)" d="M 0 10 H -9.4 A 9.4 9.4 0 0 1 0 0.6 Z" fill="#000000"/>
+  </g>
+  <g id="mask-bottom" transform="translate(10 84)">
+    <rect width="24" height="10" fill="#000000"/>
+  </g>
+  <g id="mask-bottomright" transform="translate(34 84)">
+    <path transform="rotate(180 0 0)" d="M 0 0 H -9.4 A 9.4 9.4 0 0 1 0 -9.4 Z" fill="#000000"/>
+  </g>
 </svg>

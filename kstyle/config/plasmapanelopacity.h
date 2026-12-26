@@ -9,4 +9,5 @@ inline constexpr int defaultPanelOpacity = 90;
 
 std::optional<int> plasmaPanelOpacity();
 bool applyPlasmaPanelOpacity(int opacity);
+void refreshPlasmaPanelStyle();
 }

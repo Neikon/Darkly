@@ -2758,22 +2758,8 @@ bool Style::eventFilterDockWidget(QDockWidget *dockWidget, QEvent *event)
 
                 painter.fillRect(rect, backgroundColor);
 
-                // top shadow, unless there is nothing but the window decoration above
-                if (StyleConfigData::dolphinSidebarOpacity() < _helper->titleBarColor(true).alphaF() * 100.0 && StyleConfigData::widgetDrawShadow()
-                    && dockWidget->y() > 0) {
-                    painter.setBrush(Qt::NoBrush);
-                    painter.setPen(QColor(0, 0, 0, darkTheme ? 80 : 40));
-                    painter.drawLine(rect.topLeft(), rect.topRight());
-
-                    painter.setPen(QColor(0, 0, 0, darkTheme ? 28 : 16));
-                    painter.drawLine(rect.topLeft() + QPoint(0, 1), rect.topRight() + QPoint(0, 1));
-
-                    painter.setPen(QColor(0, 0, 0, darkTheme ? 6 : 3));
-                    painter.drawLine(rect.topLeft() + QPoint(0, 2), rect.topRight() + QPoint(0, 2));
-
-                    painter.setPen(QColor(0, 0, 0, darkTheme ? 2 : 1));
-                    painter.drawLine(rect.topLeft() + QPoint(0, 3), rect.topRight() + QPoint(0, 3));
-                }
+                if (dockWidget->y() > 0)
+                    _helper->renderOutlineLine(&painter, QRectF(rect.left(), rect.top(), rect.width(), 1), palette, Qt::TopEdge);
 
                 // side shadow
                 if (StyleConfigData::dolphinSidebarOpacity() < (palette.color(QPalette::Window).alpha() / 255) * 100) {
@@ -6418,27 +6404,8 @@ bool Style::drawMenuBarEmptyAreaControl(const QStyleOption *option, QPainter *pa
         if (_isKonsole && StyleConfigData::unifiedTabBarKonsole())
             shouldDrawShadow = false;
 
-        if (shouldDrawShadow) {
-            painter->setBrush(Qt::NoBrush);
-            QLinearGradient gradient(rect.bottomLeft(), rect.bottomRight());
-            gradient.setColorAt(0, QColor(0, 0, 0, 40));
-            gradient.setColorAt(0.95, QColor(0, 0, 0, 40));
-            gradient.setColorAt(1, QColor(0, 0, 0, 40 / 2));
-            painter->setPen(QPen(gradient, 1));
-            painter->drawLine(rect.bottomLeft(), rect.bottomRight());
-
-            gradient.setColorAt(0, QColor(0, 0, 0, 12));
-            gradient.setColorAt(0.95, QColor(0, 0, 0, 12));
-            gradient.setColorAt(1, QColor(0, 0, 0, 12 / 2));
-            painter->setPen(QPen(gradient, 1));
-            painter->drawLine(rect.bottomLeft() - QPoint(0, 1), rect.bottomRight() - QPoint(0, 1));
-
-            gradient.setColorAt(0, QColor(0, 0, 0, 3));
-            gradient.setColorAt(0.95, QColor(0, 0, 0, 3));
-            gradient.setColorAt(1, QColor(0, 0, 0, 3 / 2));
-            painter->setPen(QPen(gradient, 1));
-            painter->drawLine(rect.bottomLeft() - QPoint(0, 2), rect.bottomRight() - QPoint(0, 2));
-        }
+        if (shouldDrawShadow)
+            _helper->renderOutlineLine(painter, QRectF(rect.left(), rect.bottom(), rect.width(), 1), palette, Qt::BottomEdge);
     }
 
     return true;
@@ -6468,79 +6435,6 @@ bool Style::drawMenuBarItemControl(const QStyleOption *option, QPainter *painter
     if (StyleConfigData::menuBarOpacity() < 100 && !_isOpaque) {
         opacityBackground = _helper->transparentBarBgColor(opacityBackground, painter, rect, BarType::MenuBar, widget);
         painter->fillRect(rect, opacityBackground);
-    }
-
-    if (widget && _helper->titleBarColor(windowActive).alphaF() * 100.0 < 100 && _translucentWidgets.contains(widget->window())) {
-        bool shouldDrawShadow = false;
-        int shadow_xoffset = 0;
-        if (DarklyPrivate::possibleTranslucentToolBars.isEmpty())
-            shouldDrawShadow = true;
-
-        if (DarklyPrivate::possibleTranslucentToolBars.size() == 1) {
-            QSet<const QWidget *>::const_iterator i = DarklyPrivate::possibleTranslucentToolBars.constBegin();
-            const QToolBar *tb = qobject_cast<const QToolBar *>(*i);
-
-            if (tb) {
-                if (tb->orientation() == Qt::Vertical) {
-                    shouldDrawShadow = true;
-                    shadow_xoffset = tb->rect().width() - 1; // assumes the toolbar is at the left side
-                } else if (tb->y() > widget->y() + rect.height())
-                    shouldDrawShadow = true; // bottom toolbar
-            }
-        } else if (_helper->titleBarColor(windowActive).alphaF() * 100.0 < 100) {
-            shouldDrawShadow = false; // don't draw shadow if using transparent color schemes
-        }
-
-        if (_isKonsole && StyleConfigData::unifiedTabBarKonsole())
-            shouldDrawShadow = false;
-
-        if (shouldDrawShadow) {
-            // QRect shadowRect = rect.adjusted(shadow_xoffset, 0, 0, 0);
-            const auto &widgetRect(widget->rect().adjusted(shadow_xoffset, 0, 0, 0));
-
-            painter->setBrush(Qt::NoBrush);
-            QLinearGradient gradient(widgetRect.bottomLeft(), widgetRect.bottomRight());
-            gradient.setColorAt(0, QColor(0, 0, 0, shadow_xoffset > 0 ? 0 : 40 / 2));
-            gradient.setColorAt(0.05, QColor(0, 0, 0, 40));
-            gradient.setColorAt(1, QColor(0, 0, 0, 40));
-            painter->setPen(QPen(gradient, 1));
-            // painter->setPen( QColor(0,0,0,40) );
-            painter->drawLine(widgetRect.bottomLeft(), widgetRect.bottomRight());
-
-            gradient.setColorAt(0, QColor(0, 0, 0, shadow_xoffset > 0 ? 0 : 12 / 2));
-            gradient.setColorAt(0.05, QColor(0, 0, 0, 12));
-            gradient.setColorAt(1, QColor(0, 0, 0, 12));
-            painter->setPen(QPen(gradient, 1));
-            // painter->setPen( QColor(0,0,0,12) );
-            painter->drawLine(widgetRect.bottomLeft() - QPoint(0, 1), widgetRect.bottomRight() - QPoint(0, 1));
-
-            gradient.setColorAt(0, QColor(0, 0, 0, shadow_xoffset > 0 ? 0 : 3 / 2));
-            gradient.setColorAt(0.05, QColor(0, 0, 0, 3));
-            gradient.setColorAt(1, QColor(0, 0, 0, 3));
-            painter->setPen(QPen(gradient, 1));
-            // painter->setPen(QColor(0,0,0,3) );
-            painter->drawLine(widgetRect.bottomLeft() - QPoint(0, 2), widgetRect.bottomRight() - QPoint(0, 2));
-
-            /*painter->setBrush( Qt::NoBrush );
-            QLinearGradient gradient( shadowRect.bottomLeft(), shadowRect.bottomRight() );
-            gradient.setColorAt( 0, QColor(0,0,0, shadow_xoffset > 0 ? 0 : 40/2) );
-            gradient.setColorAt( 0.05, QColor(0,0,0,40) );
-            gradient.setColorAt( 1, QColor(0,0,0,40) );
-            painter->setPen( QPen(gradient, 1) );
-            painter->drawLine( shadowRect.bottomLeft(), shadowRect.bottomRight() );
-
-            gradient.setColorAt( 0, QColor(0,0,0,shadow_xoffset > 0 ? 0 : 12/2) );
-            gradient.setColorAt( 0.05, QColor(0,0,0,12) );
-            gradient.setColorAt( 1, QColor(0,0,0,12) );
-            painter->setPen( QPen(gradient, 1) );
-            painter->drawLine( shadowRect.bottomLeft() - QPoint(0, 1), shadowRect.bottomRight() - QPoint(0, 1) );
-
-            gradient.setColorAt( 0, QColor(0,0,0,shadow_xoffset > 0 ? 0 : 3/2) );
-            gradient.setColorAt( 0.05, QColor(0,0,0,3) );
-            gradient.setColorAt( 1, QColor(0,0,0,3/2) );
-            painter->setPen( QPen(gradient, 1) );
-            painter->drawLine( shadowRect.bottomLeft() - QPoint(0, 2), shadowRect.bottomRight() - QPoint(0, 2) );*/
-        }
     }
 
     // store state
@@ -6895,34 +6789,15 @@ bool Style::drawToolBarBackgroundControl(const QStyleOption *option, QPainter *p
         backgroundColor.setAlphaF(sidebarOpacity < 100 ? sidebarOpacity / 100.0 - 0.15 : 1.0);
         painter->fillRect(rect, backgroundColor);
 
-        bool darkTheme(_helper->isDarkTheme(palette));
-
-        painter->setBrush(Qt::NoBrush);
-        painter->setPen(QColor(0, 0, 0, darkTheme ? 80 : 40));
-        painter->drawLine(rect.topRight(), rect.bottomRight());
-
-        // top shadow, unless there is nothing but the window decoration above
-        if (widget->y() > 0) {
-            painter->drawLine(rect.topLeft(), rect.topRight());
-
-            painter->setPen(QColor(0, 0, 0, darkTheme ? 28 : 16));
-            painter->drawLine(rect.topLeft() + QPoint(0, 1), rect.topRight() + QPoint(0, 1));
-
-            painter->setPen(QColor(0, 0, 0, darkTheme ? 6 : 3));
-            painter->drawLine(rect.topLeft() + QPoint(0, 2), rect.topRight() + QPoint(0, 2));
-
-            painter->setPen(QColor(0, 0, 0, darkTheme ? 2 : 1));
-            painter->drawLine(rect.topLeft() + QPoint(0, 3), rect.topRight() + QPoint(0, 3));
-        }
+        _helper->renderOutlineLine(painter, QRectF(rect.right(), rect.top(), 1, rect.height()), palette, Qt::RightEdge);
+        if (widget->y() > 0)
+            _helper->renderOutlineLine(painter, QRectF(rect.left(), rect.top(), rect.width(), 1), palette, Qt::TopEdge);
 
         return true;
     }
 
-    if (StyleConfigData::toolBarDrawSeparator() && !_isDolphin) {
-        painter->setBrush(Qt::NoBrush);
-        painter->setPen(QColor(0, 0, 0, 40));
-        painter->drawLine(rect.bottomLeft(), rect.bottomRight());
-    }
+    if (StyleConfigData::toolBarDrawSeparator() && !_isDolphin)
+        _helper->renderOutlineLine(painter, QRectF(rect.left(), rect.bottom(), rect.width(), 1), palette, Qt::BottomEdge);
 
     // stop here if the window is more transparent
     if (widget->window()->palette().color(QPalette::Window).alpha() < (StyleConfigData::toolBarOpacity() / 100.0) * 255)
@@ -6980,52 +6855,11 @@ bool Style::drawToolBarBackgroundControl(const QStyleOption *option, QPainter *p
             }
 
         }
-        // bottom toolbar
         else {
-            painter->setBrush(Qt::NoBrush);
-            painter->setPen(QColor(0, 0, 0, 40));
-            painter->drawLine(rect.topLeft(), rect.topRight());
-            painter->setPen(QColor(0, 0, 0, 12));
-            painter->drawLine(rect.topLeft() + QPoint(0, 1), rect.topRight() + QPoint(0, 1));
-            painter->setPen(QColor(0, 0, 0, 3));
-            painter->drawLine(rect.topLeft() + QPoint(0, 2), rect.topRight() + QPoint(0, 2));
+            _helper->renderOutlineLine(painter, QRectF(rect.left(), rect.top(), rect.width(), 1), palette, Qt::TopEdge);
         }
-    }
-
-    else {
-        // left toolbar
-        if (widget->x() == 0) {
-            painter->setBrush(Qt::NoBrush);
-            QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
-            gradient.setColorAt(0, QColor(0, 0, 0, 0));
-            gradient.setColorAt(0.1, QColor(0, 0, 0, 40));
-            gradient.setColorAt(1, QColor(0, 0, 0, 40));
-            painter->setPen(QPen(gradient, 1));
-            // painter->setPen( QColor(0,0,0,40) );
-            painter->drawLine(rect.topRight(), rect.bottomRight());
-
-            gradient.setColorAt(0.1, QColor(0, 0, 0, 12));
-            gradient.setColorAt(1, QColor(0, 0, 0, 12));
-            painter->setPen(QPen(gradient, 1));
-            // painter->setPen( QColor(0,0,0,12) );
-            painter->drawLine(rect.topRight() - QPoint(1, 0), rect.bottomRight() - QPoint(1, 0));
-
-            gradient.setColorAt(0.1, QColor(0, 0, 0, 3));
-            gradient.setColorAt(1, QColor(0, 0, 0, 3));
-            painter->setPen(QPen(gradient, 1));
-            // painter->setPen( QColor(0,0,0,3) );
-            painter->drawLine(rect.topRight() - QPoint(2, 0), rect.bottomRight() - QPoint(2, 0));
-        }
-        // right toolbar
-        else {
-            painter->setBrush(Qt::NoBrush);
-            painter->setPen(QColor(0, 0, 0, 40));
-            painter->drawLine(rect.topRight(), rect.bottomRight());
-            painter->setPen(QColor(0, 0, 0, 12));
-            painter->drawLine(rect.topRight() + QPoint(1, 0), rect.bottomRight() + QPoint(1, 0));
-            painter->setPen(QColor(0, 0, 0, 2));
-            painter->drawLine(rect.topRight() + QPoint(2, 0), rect.bottomRight() + QPoint(2, 0));
-        }
+    } else {
+        _helper->renderOutlineLine(painter, QRectF(rect.right(), rect.top(), 1, rect.height()), palette, Qt::RightEdge);
     }
 
     return true;
@@ -7856,9 +7690,6 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
     //     }
     // }
 
-    // shadow size
-    constexpr int shadowSize = 4;
-    QRect shadowRect;
     QRect backgroundRect;
 
     // tab color
@@ -7897,15 +7728,10 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
                 corners = CornerTopLeft | CornerTopRight;
             }
 
-            shadowRect = QRect(rect.bottomLeft() + QPoint(0, 1), QSize(rect.width(), shadowSize));
             if (isFirst)
                 backgroundCorners |= CornerTopLeft;
-            else
-                shadowRect.adjust(-shadowSize, 0, 0, 0);
             if (isLast)
                 backgroundCorners |= CornerTopRight;
-            if (isLeftOfSelected)
-                shadowRect.adjust(0, 0, shadowSize, 0);
 
             backgroundRect = rect;
             rect.adjust(3, 3, -3, 0);
@@ -7918,14 +7744,10 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             if (selected)
                 corners = CornerBottomLeft | CornerBottomRight;
 
-            shadowRect = QRect(rect.topLeft() - QPoint(0, shadowSize + 1), QSize(rect.width(), shadowSize));
             if (isFirst)
                 backgroundCorners |= CornerBottomLeft;
-            else
-                shadowRect.adjust(-shadowSize, 0, 0, 0);
             if (isLast)
                 backgroundCorners |= CornerBottomRight;
-            // if( isLeftOfSelected ) shadowRect.adjust(0, 0, shadowSize, 0);
 
             backgroundRect = rect;
             rect.adjust(3, 0, -3, -3);
@@ -7990,15 +7812,10 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
                 corners = CornerTopLeft | CornerTopRight | CornerBottomLeft | CornerBottomRight;
             }
 
-            shadowRect = QRect(rect.bottomLeft() + QPoint(0, 1), QSize(rect.width(), shadowSize));
             if (isFirst)
                 backgroundCorners |= CornerTopLeft | CornerBottomLeft;
-            else
-                shadowRect.adjust(-shadowSize, 0, 0, 0);
             if (isLast)
                 backgroundCorners |= CornerTopRight | CornerBottomRight;
-            if (isLeftOfSelected)
-                shadowRect.adjust(0, 0, shadowSize, 0);
 
             backgroundRect = rect;
             rect.adjust(4, 4, -4, -4);
@@ -8011,14 +7828,10 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             if (selected)
                 corners = CornerTopLeft | CornerTopRight | CornerBottomLeft | CornerBottomRight;
 
-            shadowRect = QRect(rect.topLeft() - QPoint(0, shadowSize + 1), QSize(rect.width(), shadowSize));
             if (isFirst)
                 backgroundCorners |= CornerBottomLeft | CornerTopLeft;
-            else
-                shadowRect.adjust(-shadowSize, 0, 0, 0);
             if (isLast)
                 backgroundCorners |= CornerBottomRight | CornerTopRight;
-            // if( isLeftOfSelected ) shadowRect.adjust(0, 0, shadowSize, 0);
 
             backgroundRect = rect;
             rect.adjust(4, 4, -4, -4);
@@ -8031,15 +7844,10 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             if (selected)
                 corners = CornerTopLeft | CornerTopRight | CornerBottomLeft | CornerBottomRight;
 
-            shadowRect = QRect(rect.topRight() + QPoint(1, 0), QSize(shadowSize, rect.height()));
             if (isFirst)
                 backgroundCorners |= CornerTopLeft | CornerTopRight;
-            else
-                shadowRect.adjust(0, -shadowSize, 0, 0);
             if (isLast)
                 backgroundCorners |= CornerBottomLeft | CornerBottomRight;
-            if (isLeftOfSelected)
-                shadowRect.adjust(0, 0, 0, shadowSize);
 
             backgroundRect = rect;
             rect.adjust(4, 4, -4, -4);
@@ -8052,11 +7860,8 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             if (selected)
                 corners = CornerTopLeft | CornerTopRight | CornerBottomLeft | CornerBottomRight;
 
-            shadowRect = QRect(rect.topLeft() - QPoint(shadowSize + 1, 0), QSize(shadowSize, rect.height()));
             if (isFirst)
                 backgroundCorners |= CornerTopLeft | CornerTopRight;
-            else
-                shadowRect.adjust(0, -shadowSize, 0, 0);
             if (isLast)
                 backgroundCorners |= CornerBottomLeft | CornerBottomRight;
 
@@ -8123,40 +7928,17 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
                 _helper->renderTabBarTab(painter, rect, Qt::black, corners);
                 painter->setCompositionMode(QPainter::CompositionMode_SourceOver);
 
-                // no shadow for translucent tab
-                if (!(color.alphaF() < 1))
-                    _helper->renderBoxShadow(painter,
-                                             rect /*.adjusted(0,0,0,4)*/,
-                                             0,
-                                             1,
-                                             4,
-                                             StyleConfigData::cornerRadius(),
-                                             color,
-                                             rect,
-                                             _helper->frameRadius(PenWidth::NoPen, -1),
-                                             corners);
                 _helper->renderTabBarTab(painter, rect, color, corners);
             } else {
-                // render dark background and shadow
+                // Draw the tab over the tab strip.
                 const QRect tabRect(_isLibreoffice ? rect.adjusted(0, 0, 0, -2) : rect);
                 const QColor tabColor(_isLibreoffice ? palette.color(QPalette::Highlight) : color);
                 _helper->renderTabBarTab(painter, _isLibreoffice ? backgroundRect.adjusted(0, 0, 0, -2) : backgroundRect, backgroundColor, backgroundCorners);
-                _helper->renderBoxShadow(painter,
-                                         _isLibreoffice ? shadowRect.adjusted(0, 0, 0, -2) : shadowRect,
-                                         0,
-                                         1,
-                                         shadowSize,
-                                         StyleConfigData::cornerRadius(),
-                                         tabColor,
-                                         tabRect,
-                                         _helper->frameRadius(PenWidth::NoPen, -1),
-                                         corners);
-
                 _helper->renderTabBarTab(painter, tabRect, tabColor, corners);
             }
 
-            if (StyleConfigData::fullOutline() && _helper->isDarkTheme(palette) && !(unifiedTabAndHeader && color.alphaF() < 1))
-                _helper->topHighlight(painter, rect, corners, _helper->frameRadius(PenWidth::NoPen, -1));
+            _helper->renderSurfaceOutline(painter, rect, corners, _helper->frameRadius(PenWidth::NoPen, -1),
+                                          _helper->alphaColor(palette.color(QPalette::WindowText), 0.17));
 
             // highlight
             if (StyleConfigData::tabDrawHighlight()) {
@@ -8190,20 +7972,19 @@ bool Style::drawTabBarTabShapeControl(const QStyleOption *option, QPainter *pain
             if (StyleConfigData::documentModeTabs())
             backgroundRect.adjust(5, 6, -5, -6);
             else backgroundRect.adjust(4, 4, -4, -4);
-            _helper->renderBoxShadow(painter, backgroundRect, 0, 1, 6, StyleConfigData::cornerRadius(), color);
             painter->setBrush(color);
             painter->drawRoundedRect(backgroundRect, StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius());
 
             // Don't lighten the highlight color
             if (!StyleConfigData::tabUseHighlightColor()) {
                 if (StyleConfigData::documentModeTabs())
-                    painter->setBrush(QColor(255, 255, 255, 30));
+                    painter->setBrush(_helper->alphaColor(palette.color(QPalette::WindowText), 0.10));
 
                 painter->drawRoundedRect(backgroundRect, StyleConfigData::cornerRadius(), StyleConfigData::cornerRadius());
             }
 
-            if (StyleConfigData::fullOutline() && _helper->isDarkTheme(palette))
-                _helper->topHighlight(painter, backgroundRect, StyleConfigData::cornerRadius());
+            _helper->renderSurfaceOutline(painter, backgroundRect, StyleConfigData::cornerRadius(),
+                                          _helper->alphaColor(palette.color(QPalette::WindowText), 0.17));
         }
 
         painter->setClipRegion(oldRegion);
@@ -8867,7 +8648,7 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
         // const qreal opacity( _animations->widgetStateEngine().buttonOpacity( widget ) );
 
         // render
-        _helper->renderSliderHandle(painter, handleRect, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
+        _helper->renderSliderHandle(painter, handleRect, palette, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
     }
 
     return true;
@@ -8939,7 +8720,7 @@ bool Style::drawDialComplexControl(const QStyleOptionComplex *option, QPainter *
         // const qreal opacity( _animations->dialEngine().buttonOpacity( widget ) );
 
         // render
-        _helper->renderSliderHandle(painter, handleRect, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
+        _helper->renderSliderHandle(painter, handleRect, palette, handleColor, (hasFocus || mouseOver), sunken, behindHandle);
     }
 
     return true;

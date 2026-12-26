@@ -13,4 +13,5 @@ struct GtkSurfaceOpacity {
 
 bool gtkPaletteEnabled();
 bool applyGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity);
+void refreshGtkPalette();
 }

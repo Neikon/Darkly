@@ -159,7 +159,7 @@
 
     <!-- shadows on widgets -->
     <entry name="WidgetDrawShadow" type="Bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
 
     <!-- shadow underneath toolbar -->
@@ -235,10 +235,6 @@
 
     <!-- frames -->
     <entry name="TitleWidgetDrawFrame" type="Bool">
-      <default>false</default>
-    </entry>
-
-    <entry name="FullOutline" type="Bool">
       <default>false</default>
     </entry>
 

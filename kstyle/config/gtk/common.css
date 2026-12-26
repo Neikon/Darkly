@@ -42,6 +42,34 @@ entry selection, textview text selection, .view:selected, row:selected {
   color: @theme_selected_fg_color;
 }
 
+button:not(.flat):not(.image-button), entry, spinbutton, switch, checkbutton check,
+checkbutton radio, scale slider, scale trough {
+  background-image: none;
+  border-color: alpha(@theme_fg_color, 0.18);
+  box-shadow: none;
+}
+
+button:not(.flat):not(.image-button), switch, scale slider {
+  border-radius: 999px;
+}
+
+entry, spinbutton {
+  border-radius: 10px;
+}
+
+button:not(.flat):not(.image-button):not(.suggested-action):not(.destructive-action) {
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.08);
+}
+
+button:not(.flat):not(.image-button):not(.suggested-action):not(.destructive-action):hover:not(:disabled) {
+  background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.21);
+  border-color: alpha(@theme_selected_bg_color, 0.50);
+}
+
+button:focus, switch:focus, checkbutton:focus check, checkbutton:focus radio {
+  outline-color: @theme_view_active_decoration_color_breeze;
+}
+
 button.suggested-action, switch:checked, checkbutton check:checked, checkbutton radio:checked,
 scale highlight, progressbar progress {
   background-color: @theme_selected_bg_color_breeze;
@@ -60,6 +88,7 @@ checkbutton:disabled radio:checked {
 }
 
 entry:focus {
+  outline-color: @theme_view_active_decoration_color_breeze;
   border-color: @theme_view_active_decoration_color_breeze;
   box-shadow: inset 0 0 0 1px @theme_view_active_decoration_color_breeze;
 }

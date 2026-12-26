@@ -146,8 +146,33 @@ private Q_SLOTS:
         button.state |= QStyle::State_On;
         const auto toggled = paint();
         QVERIFY(toggled.pixelColor(button.rect.center()) != regular.pixelColor(button.rect.center()));
-        QVERIFY(toggled.pixelColor(7, 7).alpha() > regular.pixelColor(7, 7).alpha());
+        QCOMPARE(toggled.pixelColor(7, 7).alpha(), regular.pixelColor(7, 7).alpha());
     }
+    void checkboxUsesAUniformEdge()
+    {
+        QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));
+        auto plugin = qobject_cast<QStylePlugin *>(loader.instance());
+        QVERIFY2(plugin, qPrintable(loader.errorString()));
+        std::unique_ptr<QStyle> style(plugin->create(QStringLiteral("DMT")));
+        QVERIFY(style != nullptr);
+
+        QStyleOptionButton check;
+        check.rect = QRect(6, 6, 20, 20);
+        check.state = QStyle::State_Enabled | QStyle::State_Off;
+        check.palette.setColor(QPalette::Button, QColor("#343a50"));
+        check.palette.setColor(QPalette::ButtonText, QColor("#eef0fa"));
+
+        QImage image(32, 32, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        style->drawPrimitive(QStyle::PE_IndicatorCheckBox, &check, &painter);
+        painter.end();
+
+        QCOMPARE(image.pixelColor(16, 8), image.pixelColor(16, 23));
+        QVERIFY(image.pixelColor(16, 8) != image.pixelColor(16, 16));
+        QCOMPARE(image.pixelColor(16, 26).alpha(), 0);
+    }
+
 };
 
 QTEST_MAIN(DmtStyleTest)
