@@ -142,6 +142,14 @@ try {
 
 const veilReach = 200;
 const veiledWindows = new Map();
+const blurRole = Effect.WindowForceBlurRole;
+const veilBlurOwner = "DMT Veil";
+
+function releaseVeil(window, animation) {
+    veiledWindows.delete(window);
+    if (window.data(blurRole) === veilBlurOwner)
+        window.setData(blurRole, animation.previousBlur ?? null);
+}
 
 function isVeilSurface(window) {
     return !window.lockScreen && !window.outline && !window.onScreenDisplay && !window.splash
@@ -188,7 +196,7 @@ function applyVeil(window, parameters) {
 
     if (previous) {
         cancel(previous.ids);
-        veiledWindows.delete(window);
+        releaseVeil(window, previous);
     }
 
     const tracks = Object.keys(parameters).map((uniform) => ({
@@ -206,8 +214,14 @@ function applyVeil(window, parameters) {
         keepAlive: false,
         animations: tracks
     });
-    if (ids && ids.length)
-        veiledWindows.set(window, { key, ids, leaving: false });
+    if (ids && ids.length) {
+        // KWin marks shader animations as transformed. Keep the existing background blur
+        // during Veil, which changes the window texture without moving its geometry.
+        const previousBlur = window.data(blurRole);
+        if (!previousBlur)
+            window.setData(blurRole, veilBlurOwner);
+        veiledWindows.set(window, { key, ids, previousBlur, leaving: false });
+    }
 }
 
 function updateVeil(closing) {
@@ -237,16 +251,31 @@ function updateVeil(closing) {
     for (const [window, animation] of veiledWindows) {
         if (window === closing || !isVisible(window)) {
             cancel(animation.ids);
-            veiledWindows.delete(window);
+            releaseVeil(window, animation);
         } else if (!targets.has(window) && !animation.leaving) {
             animation.leaving = true;
-            if (!redirect(animation.ids, Effect.Backward))
-                veiledWindows.delete(window);
+            if (!redirect(animation.ids, Effect.Backward, Effect.TerminateAtSource)) {
+                cancel(animation.ids);
+                releaseVeil(window, animation);
+            }
         }
     }
 }
 
+effect.animationEnded.connect((window) => {
+    const animation = veiledWindows.get(window);
+    if (animation && animation.leaving) {
+        // KWin reports no usable animation ID. The last track is the Veil fade.
+        const fade = animation.ids[animation.ids.length - 1];
+        if (!redirect(fade, Effect.Backward, Effect.TerminateAtSource))
+            releaseVeil(window, animation);
+    }
+});
+
 function track(window) {
+    // Drop ownership left behind if the effect was reloaded with a menu open.
+    if (window.data(blurRole) === veilBlurOwner)
+        window.setData(blurRole, null);
     manage(window);
     window.windowModalityChanged.connect(() => updateVeil());
     window.windowFrameGeometryChanged.connect(() => updateVeil());
