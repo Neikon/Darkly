@@ -56,8 +56,11 @@ Darkly::GtkSurfaceOpacity savedGtkOpacity()
 
 QString dmtBaseScheme(const QString &scheme)
 {
-    const QString base = scheme.endsWith(QLatin1String("Pastel")) ? scheme.chopped(6) : scheme;
-    return base == QStringLiteral("DMTDark") || base == QStringLiteral("DMTLight") ? base : QString{};
+    for (const auto &base : {QStringLiteral("DMTDark"), QStringLiteral("DMTLight")}) {
+        if (scheme == base || scheme == base + QLatin1String("Pastel") || scheme == base + QLatin1String("Material"))
+            return base;
+    }
+    return {};
 }
 }
 
@@ -108,7 +111,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_mnemonicsMode, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_animationsEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_veilEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
-    connect(_pastelEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_paletteMode, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &StyleConfig::updateChanged);
     connect(_gtkPaletteEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_gtkPaletteEnabled, &QAbstractButton::toggled, _gtkOpacitySettings, &QWidget::setEnabled);
     for (const auto &[slider, percent] : {std::pair{_gtkWindowOpacity, _gtkWindowOpacityPercent},
@@ -248,7 +251,7 @@ void StyleConfig::save()
 
     saveGtkPalette();
     StyleConfigData::self()->save();
-    savePastel();
+    savePaletteMode();
 
     const bool veilEnabled = _veilEnabled->isChecked();
     if (veilEnabled != m_savedVeilEnabled) {
@@ -308,34 +311,21 @@ void StyleConfig::saveGtkPalette()
     StyleConfigData::setGtkPopupOpacity(opacity.popup);
 }
 
-void StyleConfig::savePastel()
+void StyleConfig::savePaletteMode()
 {
-    const bool enabled = _pastelEnabled->isChecked();
-    if (enabled == m_savedPastelEnabled)
+    const int mode = _paletteMode->currentIndex();
+    if (mode == m_savedPaletteMode)
         return;
 
-    const QString tool = QStandardPaths::findExecutable(QStringLiteral("plasma-apply-colorscheme"));
-    KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
-    const QString activeScheme = globals.group("General").readEntry("ColorScheme", QString{});
-    const QString base = dmtBaseScheme(activeScheme);
+    const QStringList modes{QStringLiteral("fixed"), QStringLiteral("pastel"), QStringLiteral("material")};
     QProcess apply;
-    if (!tool.isEmpty() && !base.isEmpty()) {
-        apply.start(tool, {enabled ? base + QStringLiteral("Pastel") : base});
-        if (apply.waitForStarted(1000) && apply.waitForFinished(5000)
-            && apply.exitStatus() == QProcess::NormalExit && apply.exitCode() == 0) {
-            m_savedPastelEnabled = enabled;
-            if (enabled) {
-                // Use the native wallpaper provider for future changes, including slideshows.
-                globals.reparseConfiguration();
-                globals.group("General").writeEntry("accentColorFromWallpaper", true, KConfig::Notify);
-                if (!globals.sync())
-                    QMessageBox::warning(this, i18n("DMT Settings"), i18n("Could not enable Plasma’s wallpaper accent."));
-            }
-            return;
-        }
+    apply.start(QStringLiteral("dmt-material-colors"), {QStringLiteral("--select"), modes.at(mode)});
+    if (apply.waitForFinished(12000) && apply.exitStatus() == QProcess::NormalExit && apply.exitCode() == 0) {
+        m_savedPaletteMode = mode;
+        return;
     }
 
-    _pastelEnabled->setChecked(m_savedPastelEnabled);
+    _paletteMode->setCurrentIndex(m_savedPaletteMode);
     QMessageBox::warning(this, i18n("DMT Settings"), i18n("Could not apply the DMT color scheme."));
 }
 
@@ -346,7 +336,8 @@ void StyleConfig::defaults()
     load();
     if (_veilEnabled->isEnabled())
         _veilEnabled->setChecked(true);
-    _pastelEnabled->setChecked(false);
+    if (_paletteMode->isEnabled())
+        _paletteMode->setCurrentIndex(0);
     _gtkPaletteEnabled->setChecked(false);
     setGtkOpacityControls({});
 }
@@ -504,7 +495,7 @@ void StyleConfig::updateChanged()
     }
 
     emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled
-                 || _pastelEnabled->isChecked() != m_savedPastelEnabled
+                 || _paletteMode->currentIndex() != m_savedPaletteMode
                  || _gtkPaletteEnabled->isChecked() != m_savedGtkPaletteEnabled
                  || gtkOpacityControls() != savedGtkOpacity());
 }
@@ -522,9 +513,10 @@ void StyleConfig::load()
     const KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     const QString scheme = globals.group("General").readEntry("ColorScheme", QString{});
     const QString base = dmtBaseScheme(scheme);
-    m_savedPastelEnabled = !base.isEmpty() && scheme != base;
-    _pastelEnabled->setChecked(m_savedPastelEnabled);
-    _pastelEnabled->setEnabled(!base.isEmpty() && !QStandardPaths::findExecutable(QStringLiteral("plasma-apply-colorscheme")).isEmpty());
+    m_savedPaletteMode = scheme == base + QLatin1String("Material") ? 2 : scheme == base + QLatin1String("Pastel") ? 1 : 0;
+    _paletteMode->setCurrentIndex(m_savedPaletteMode);
+    _paletteMode->setEnabled(!base.isEmpty() && !QStandardPaths::findExecutable(QStringLiteral("dmt-material-colors")).isEmpty()
+                             && !QStandardPaths::findExecutable(QStringLiteral("plasma-apply-colorscheme")).isEmpty());
 
     const KConfig config(QStringLiteral("kwinrc"), KConfig::NoGlobals);
     const auto group = config.group(veilGroup);

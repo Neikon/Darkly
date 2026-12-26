@@ -19,7 +19,9 @@ cmake -S "$src" -B "$build" -G Ninja "${flags[@]}" \
     -DBUILD_QT5=OFF -DBUILD_QT6=ON -DBUILD_TESTING=ON \
     -DWITH_DECORATIONS=ON -DWITH_KWIN_EFFECT=OFF
 cmake --build "$build" --parallel "${DMT_BUILD_JOBS:-2}"
-QT_QPA_PLATFORM=offscreen ctest --test-dir "$build/kstyle6" --output-on-failure --no-tests=error
+for suite in kstyle6 colors/material; do
+    QT_QPA_PLATFORM=offscreen ctest --test-dir "$build/$suite" --output-on-failure --no-tests=error
+done
 
 package_dir=$(mktemp -d "$build/native-package.XXXXXX")
 trap 'rm -r -- "$package_dir"' EXIT
@@ -49,7 +51,8 @@ case "$format" in
 esac
 
 for file in /styles/dmt6.so /org.kde.kdecoration3/org.kde.dmt.so \
-    /bin/dmt-settings6 /color-schemes/DMTDark.colors /color-schemes/DMTLight.colors \
+    /bin/dmt-settings6 /bin/dmt-material-colors /autostart/dmt-material-colors.desktop \
+    /color-schemes/DMTDark.colors /color-schemes/DMTLight.colors \
     /color-schemes/DMTDarkPastel.colors /color-schemes/DMTLightPastel.colors \
     /plasma/look-and-feel/io.github.Neikon.DMT.dark/metadata.json \
     /kwin/effects/dmtmotion/contents/config/main.xml \

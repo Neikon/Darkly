@@ -442,14 +442,24 @@
          </property>
         </widget>
        </item>
-       <item row="12" column="0" colspan="2">
-        <widget class="QCheckBox" name="_pastelEnabled">
+       <item row="12" column="0">
+        <widget class="QLabel" name="_paletteModeLabel">
          <property name="text">
-          <string>Tint DMT with wallpaper colors (Pastel)</string>
+          <string>Color palette:</string>
          </property>
+         <property name="buddy">
+          <cstring>_paletteMode</cstring>
+         </property>
+        </widget>
+       </item>
+       <item row="12" column="1">
+        <widget class="QComboBox" name="_paletteMode">
          <property name="toolTip">
-          <string>Use the wallpaper color for the DMT palette, including window backgrounds and panels. Available with DMT Light or DMT Dark.</string>
+          <string>Choose fixed DMT surfaces, Tokamak's wallpaper tint, or a full Material 3 palette from the wallpaper.</string>
          </property>
+         <item><property name="text"><string>Fixed DMT</string></property></item>
+         <item><property name="text"><string>Tokamak Pastel</string></property></item>
+         <item><property name="text"><string>Material 3</string></property></item>
         </widget>
        </item>
        <item row="13" column="0" colspan="2">

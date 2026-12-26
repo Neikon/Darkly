@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=DMT Material 3 Palette
+Exec=dmt-material-colors --watch
+OnlyShowIn=KDE;
+NoDisplay=true

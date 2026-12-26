@@ -40,11 +40,11 @@ public:
     }
 
 private:
-    void savePastel();
+    void savePaletteMode();
     void saveGtkPalette();
     GtkSurfaceOpacity gtkOpacityControls() const;
     void setGtkOpacityControls(const GtkSurfaceOpacity &opacity);
-    bool m_savedPastelEnabled = false;
+    int m_savedPaletteMode = 0;
     bool m_savedGtkPaletteEnabled = false;
     bool m_savedVeilEnabled = true;
     std::list<QString> _shadowSizes = {"None", "Small", "Medium", "Large", "VeryLarge"};

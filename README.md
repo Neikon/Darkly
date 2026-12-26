@@ -40,11 +40,17 @@ To return to another theme, select it in **Global Theme** and restore your previ
 
 ## Wallpaper colors
 
-With DMT Dark or Light selected, use **DMT Settings → General → Tint DMT with wallpaper colors (Pastel)** and click **Apply**. Plasma then tints the whole scheme, including window backgrounds, headers, menus, and the panel, whenever its wallpaper accent changes. Clear the checkbox to return to the fixed surface colors. Plasma keeps the wallpaper accent for selections and highlights.
+With DMT Dark or DMT Light selected, open **DMT Settings → General → Color palette**, choose a mode and click **Apply**.
+
+- **Fixed DMT** keeps the original surface colors and uses Plasma’s accent setting for highlights.
+- **Tokamak Pastel** uses Plasma’s wallpaper accent to tint the DMT surfaces, including window backgrounds, headers, menus, and the panel.
+- **Material 3** extracts a seed from the wallpaper on Plasma’s first screen and uses Google’s Tonal Spot algorithm to generate the light or dark palette. DMT maps the separate surface, container, accent and text roles to the Plasma color scheme. It checks for wallpaper changes while the mode is active. Leaving Material 3 restores Plasma’s accent settings, with wallpaper accent enabled when you choose Pastel.
+
+Material 3 reads local wallpaper images, including Plasma wallpaper packages, or a solid color when the wallpaper plugin exposes one. Plugins that do not expose an image or a color use the Material fallback. [Material 3 color sources](https://m3.material.io/styles/color/dynamic/choosing-a-source)
 
 ## GTK and libadwaita colors
 
-In **DMT Settings → General**, select **Use DMT colors in GTK and libadwaita apps**. It uses Plasma’s GTK color export and follows the current Plasma palette, including Pastel. Reopen GTK apps after toggling the option or changing colors if they keep a cached palette. Flatpaks need access to the GTK configuration and may use their own stylesheet.
+In **DMT Settings → General**, select **Use DMT colors in GTK and libadwaita apps**. It uses Plasma’s GTK color export and follows the current Plasma palette, including Pastel and Material 3. Reopen GTK apps after toggling the option or changing colors if they keep a cached palette. Flatpaks need access to the GTK configuration and may use their own stylesheet.
 
 In **DMT Settings → Transparency → GTK and libadwaita**, set the opacity of window backgrounds, header bars, and menus and popovers. **100%** is opaque and is the default for all three. Text and controls retain their own opacity. Apps with their own opaque surfaces may cover the tinted background. The compositor controls background blur. Apps that do not request it can use Better Blur DX’s optional per-window rules.
 

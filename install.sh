@@ -31,8 +31,14 @@ if [[ ${1:-} == --uninstall ]]; then
             rm -- "$data/$entry"
         fi
     done
-    if [[ $(readlink -- "$HOME/.local/bin/dmt-settings6") == "$prefix/bin/dmt-settings6" ]]; then
-        rm -- "$HOME/.local/bin/dmt-settings6"
+    for helper in dmt-settings6 dmt-material-colors; do
+        if [[ $(readlink -- "$HOME/.local/bin/$helper") == "$prefix/bin/$helper" ]]; then
+            rm -- "$HOME/.local/bin/$helper"
+        fi
+    done
+    autostart="$config/autostart/dmt-material-colors.desktop"
+    if [[ $(readlink -- "$autostart") == "$prefix/etc/xdg/autostart/dmt-material-colors.desktop" ]]; then
+        rm -- "$autostart"
     fi
     if [[ -f "$hook" ]] && [[ $(head -n 1 -- "$hook") == '# Installed by DMT' ]]; then
         rm -- "$hook"
@@ -67,7 +73,8 @@ link_entry() {
 
 cmake -S "$src" -B "$build" -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_QT5=OFF -DBUILD_QT6=ON -DWITH_DECORATIONS=ON -DWITH_KWIN_EFFECT=OFF \
-    -DCMAKE_INSTALL_PREFIX="$prefix" -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins
+    -DCMAKE_INSTALL_PREFIX="$prefix" -DKDE_INSTALL_QTPLUGINDIR=lib/qt6/plugins \
+    -DKDE_INSTALL_AUTOSTARTDIR=etc/xdg/autostart
 cmake --build "$build" --parallel "${DMT_BUILD_JOBS:-2}"
 mkdir -p -- "$prefix"
 touch -- "$prefix/.dmt-install"
@@ -76,7 +83,10 @@ cmake --install "$build"
 for entry in "${entries[@]}"; do
     link_entry "$prefix/share/$entry" "$data/$entry"
 done
-link_entry "$prefix/bin/dmt-settings6" "$HOME/.local/bin/dmt-settings6"
+for helper in dmt-settings6 dmt-material-colors; do
+    link_entry "$prefix/bin/$helper" "$HOME/.local/bin/$helper"
+done
+link_entry "$prefix/etc/xdg/autostart/dmt-material-colors.desktop" "$config/autostart/dmt-material-colors.desktop"
 mkdir -p -- "$(dirname -- "$hook")"
 cat > "$hook" <<'ENV'
 # Installed by DMT
