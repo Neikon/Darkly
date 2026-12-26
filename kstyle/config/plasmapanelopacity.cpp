@@ -21,7 +21,8 @@ namespace
 const QString themeRoot = QStringLiteral("plasma/desktoptheme/");
 const QString baseTheme = QStringLiteral("dmt");
 const QString legacyThemePrefix = QStringLiteral("dmt-panel-");
-const QString themePrefix = QStringLiteral("dmt-panel-v2-");
+const QString previousThemePrefix = QStringLiteral("dmt-panel-v2-");
+const QString themePrefix = QStringLiteral("dmt-panel-v3-");
 const QString asset = QStringLiteral("widgets/panel-background.svg");
 const QString metadataFile = QStringLiteral("metadata.json");
 const QString opacityKey = QStringLiteral("X-DMT-Panel-Opacity");
@@ -44,7 +45,9 @@ QJsonObject metadata(const QDir &theme)
 
 std::optional<int> managedOpacity(const QString &name)
 {
-    const auto &prefix = name.startsWith(themePrefix) ? themePrefix : legacyThemePrefix;
+    const auto &prefix = name.startsWith(themePrefix) ? themePrefix
+        : name.startsWith(previousThemePrefix)        ? previousThemePrefix
+                                                      : legacyThemePrefix;
     if (!name.startsWith(prefix))
         return std::nullopt;
     bool valid = false;

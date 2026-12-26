@@ -10,6 +10,16 @@
     .ColorScheme-TooltipBackground { color: #242831; }
     .ColorScheme-TooltipText { color: #edf1fa; }
   </style>
+  <defs>
+    <linearGradient id="task-shadow" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="6" y2="11">
+      <stop offset="0" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0"/>
+      <stop offset="0.5" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0.22"/>
+      <stop offset="1" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0"/>
+    </linearGradient>
+    <path d="M 0 0 A 11 11 0 0 0 11 11 V 8 A 11 8 0 0 1 0 0 Z" id="task-shadow-bottomleft" fill="url(#task-shadow)"/>
+    <rect y="8" width="24" height="3" id="task-shadow-bottom" fill="url(#task-shadow)"/>
+    <path d="M 11 0 A 11 11 0 0 1 0 11 V 8 A 11 8 0 0 0 11 0 Z" id="task-shadow-bottomright" fill="url(#task-shadow)"/>
+  </defs>
   <g id="normal-topleft" transform="translate(0 0)">
     <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
   </g>
@@ -65,16 +75,25 @@
     <rect x="10" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
   </g>
   <g id="hover-bottomleft" transform="translate(0 87)">
-    <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
+    <use xlink:href="#task-shadow-bottomleft"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
+      <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
+    </g>
   </g>
   <g id="hover-bottom" transform="translate(11 87)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
+    <use xlink:href="#task-shadow-bottom"/>
+    <g transform="scale(1 0.7272727)">
+      <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
+      <rect x="0" y="10" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
+    </g>
   </g>
   <g id="hover-bottomright" transform="translate(35 87)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
+    <use xlink:href="#task-shadow-bottomright"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
+      <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
+    </g>
   </g>
   <g id="focus-topleft" transform="translate(0 104)">
     <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
@@ -100,16 +119,25 @@
     <rect x="10" y="0" width="1" height="24" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
   </g>
   <g id="focus-bottomleft" transform="translate(0 139)">
-    <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
+    <use xlink:href="#task-shadow-bottomleft"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
+      <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
+    </g>
   </g>
   <g id="focus-bottom" transform="translate(11 139)">
-    <rect width="24" height="11" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
+    <use xlink:href="#task-shadow-bottom"/>
+    <g transform="scale(1 0.7272727)">
+      <rect width="24" height="11" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
+      <rect x="0" y="10" width="24" height="1" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
+    </g>
   </g>
   <g id="focus-bottomright" transform="translate(35 139)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
+    <use xlink:href="#task-shadow-bottomright"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
+      <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
+    </g>
   </g>
   <g id="attention-topleft" transform="translate(0 156)">
     <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
@@ -135,16 +163,25 @@
     <rect x="10" y="0" width="1" height="24" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
   </g>
   <g id="attention-bottomleft" transform="translate(0 191)">
-    <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
+    <use xlink:href="#task-shadow-bottomleft"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
+      <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
+    </g>
   </g>
   <g id="attention-bottom" transform="translate(11 191)">
-    <rect width="24" height="11" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
+    <use xlink:href="#task-shadow-bottom"/>
+    <g transform="scale(1 0.7272727)">
+      <rect width="24" height="11" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
+      <rect x="0" y="10" width="24" height="1" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
+    </g>
   </g>
   <g id="attention-bottomright" transform="translate(35 191)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
+    <use xlink:href="#task-shadow-bottomright"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
+      <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
+    </g>
   </g>
   <g id="minimized-topleft" transform="translate(0 208)">
     <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
@@ -170,16 +207,25 @@
     <rect x="10" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
   </g>
   <g id="minimized-bottomleft" transform="translate(0 243)">
-    <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
+    <use xlink:href="#task-shadow-bottomleft"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(-90 0 11)" d="M 0 11 H -11 A 11 11 0 0 1 0 0 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
+      <path transform="rotate(-90 0 11)" d="M 0 0 A 11 11 0 0 0 -11 11 H -10 A 10 10 0 0 1 0 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
+    </g>
   </g>
   <g id="minimized-bottom" transform="translate(11 243)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
+    <use xlink:href="#task-shadow-bottom"/>
+    <g transform="scale(1 0.7272727)">
+      <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
+      <rect x="0" y="10" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
+    </g>
   </g>
   <g id="minimized-bottomright" transform="translate(35 243)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
+    <use xlink:href="#task-shadow-bottomright"/>
+    <g transform="scale(1 0.7272727)">
+      <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
+      <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
+    </g>
   </g>
   <g id="progress-topleft" transform="translate(0 260)">
     <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
