@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="354" viewBox="0 0 72 354">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="404" viewBox="0 0 72 404">
   <style id="current-color-scheme" type="text/css">
     .ColorScheme-Background { color: #242831; }
     .ColorScheme-ViewBackground { color: #191d25; }
@@ -10,6 +10,13 @@
     .ColorScheme-TooltipBackground { color: #242831; }
     .ColorScheme-TooltipText { color: #edf1fa; }
   </style>
+  <defs>
+    <linearGradient id="button-shadow" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="5" y2="13">
+      <stop offset="0" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0"/>
+      <stop offset="0.625" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0.21"/>
+      <stop offset="1" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
   <g id="normal-topleft" transform="translate(0 0)">
     <path d="M 10 10 H 0 A 10 10 0 0 1 10 0 Z" class="ColorScheme-ButtonBackground" style="opacity:0.94;fill:currentColor"/>
     <path d="M 10 0 A 10 10 0 0 0 0 10 H 1 A 9 9 0 0 1 10 1 Z" class="ColorScheme-ButtonText" fill="currentColor" opacity="0.17"/>
@@ -279,4 +286,26 @@
   <rect id="toolbutton-focus-hint-bottom-margin" x="48" y="300" width="1" height="6" fill="#ff00ff"/>
   <rect id="toolbutton-focus-hint-left-margin" x="48" y="300" width="6" height="1" fill="#ff00ff"/>
   <rect id="toolbutton-focus-hint-right-margin" x="48" y="300" width="6" height="1" fill="#ff00ff"/>
+  <rect id="shadow-topleft" y="350" width="10" height="10" fill="transparent"/>
+  <rect id="shadow-top" x="10" y="350" width="24" height="10" fill="transparent"/>
+  <rect id="shadow-topright" x="34" y="350" width="10" height="10" fill="transparent"/>
+  <rect id="shadow-left" y="360" width="10" height="24" fill="transparent"/>
+  <rect id="shadow-center" x="10" y="360" width="24" height="24" fill="transparent"/>
+  <rect id="shadow-right" x="34" y="360" width="10" height="24" fill="transparent"/>
+  <g id="shadow-bottomleft" transform="translate(0 384)">
+    <rect width="10" height="13" fill="transparent"/>
+    <path d="M 0 5 Q 3 10 10 10 V 13 Q 3 13 0 5 Z" fill="url(#button-shadow)"/>
+  </g>
+  <g id="shadow-bottom" transform="translate(10 384)">
+    <rect width="24" height="13" fill="transparent"/>
+    <rect y="10" width="24" height="3" fill="url(#button-shadow)"/>
+  </g>
+  <g id="shadow-bottomright" transform="translate(34 384)">
+    <rect width="10" height="13" fill="transparent"/>
+    <path d="M 10 5 Q 7 10 0 10 V 13 Q 7 13 10 5 Z" fill="url(#button-shadow)"/>
+  </g>
+  <rect id="shadow-hint-top-margin" x="48" y="350" width="1" height="0.1" fill="#ff00ff"/>
+  <rect id="shadow-hint-bottom-margin" x="48" y="351" width="1" height="3" fill="#ff00ff"/>
+  <rect id="shadow-hint-left-margin" x="48" y="355" width="0.1" height="1" fill="#ff00ff"/>
+  <rect id="shadow-hint-right-margin" x="48" y="356" width="0.1" height="1" fill="#ff00ff"/>
 </svg>

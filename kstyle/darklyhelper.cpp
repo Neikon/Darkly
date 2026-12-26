@@ -1089,9 +1089,19 @@ void Helper::renderButtonFrame(QPainter *painter,
     const auto ink = hasFocus ? palette.color(QPalette::HighlightedText) : text;
     const auto edge = hasFocus ? focusColor(palette) : alphaColor(text, 0.18);
     const qreal hover = mode == AnimationHover ? qBound<qreal>(0, opacity, 1) : qreal(mouseOver);
+    const QColor fill = KColorUtils::mix(color, ink, sunken ? 0.17 : 0.07 * hover);
+
+    if (enabled && !sunken) {
+        const QColor shadow = alphaColor(palette.color(QPalette::Window).darker(180), 0.19);
+        painter->save();
+        // Keep the soft shadow below the button and inside the space reserved for the control.
+        painter->setClipRect(QRectF(rect).adjusted(0, shape.center().y() - rect.top(), 0, 0), Qt::IntersectClip);
+        renderBox(painter, shape.translated(0, 1.25), radius, shadow, 2, fill, shape, radius, AllCorners);
+        painter->restore();
+    }
 
     painter->setRenderHint(QPainter::Antialiasing);
-    painter->setBrush(KColorUtils::mix(color, ink, sunken ? 0.17 : 0.07 * hover));
+    painter->setBrush(fill);
     painter->setPen(QPen(edge, hasFocus && enabled ? 2 : 1));
     painter->drawRoundedRect(shape, radius, radius);
 

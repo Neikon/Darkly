@@ -148,6 +148,42 @@ private Q_SLOTS:
         QVERIFY(toggled.pixelColor(button.rect.center()) != regular.pixelColor(button.rect.center()));
         QCOMPARE(toggled.pixelColor(7, 7).alpha(), regular.pixelColor(7, 7).alpha());
     }
+    void buttonShadowIsSubtleAndSitsBelowTheRaisedButton()
+    {
+        QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));
+        auto plugin = qobject_cast<QStylePlugin *>(loader.instance());
+        QVERIFY2(plugin, qPrintable(loader.errorString()));
+        std::unique_ptr<QStyle> style(plugin->create(QStringLiteral("DMT")));
+        QVERIFY(style != nullptr);
+
+        QStyleOptionButton button;
+        button.rect = QRect(0, 0, 144, 44);
+        const auto paint = [&] {
+            QImage image(button.rect.size(), QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            style->drawPrimitive(QStyle::PE_PanelButtonCommand, &button, &painter);
+            painter.end();
+            return image;
+        };
+
+        for (const auto &surface : {QColor("#1a2b1f"), QColor("#e6ebe0")}) {
+            button.palette.setColor(QPalette::Window, surface);
+            button.palette.setColor(QPalette::Button, surface);
+            button.state = QStyle::State_Enabled;
+            const auto raised = paint();
+            const auto shadow = raised.pixelColor(72, 43);
+            QVERIFY(shadow.alpha() > 0 && shadow.alpha() < 60);
+            QVERIFY(shadow.green() >= shadow.red());
+            QCOMPARE(raised.pixelColor(72, 0).alpha(), 0);
+
+            button.state |= QStyle::State_Sunken;
+            QCOMPARE(paint().pixelColor(72, 43).alpha(), 0);
+            button.state = QStyle::State_None;
+            QCOMPARE(paint().pixelColor(72, 43).alpha(), 0);
+        }
+    }
+
     void checkboxUsesAUniformEdge()
     {
         QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));

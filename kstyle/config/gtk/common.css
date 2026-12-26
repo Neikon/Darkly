@@ -53,6 +53,16 @@ button:not(.flat):not(.image-button), switch, scale slider {
   border-radius: 999px;
 }
 
+button:not(.flat):not(.image-button) {
+  box-shadow: 0 2px 5px alpha(shade(@theme_bg_color, 0.55), 0.19);
+}
+
+button:not(.flat):not(.image-button):active,
+button:not(.flat):not(.image-button):checked,
+button:not(.flat):not(.image-button):disabled {
+  box-shadow: none;
+}
+
 entry, spinbutton {
   border-radius: 10px;
 }
