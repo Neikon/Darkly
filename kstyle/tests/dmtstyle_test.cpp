@@ -4,6 +4,8 @@
 #include <QPainter>
 #include <QPluginLoader>
 #include <QStyleOptionButton>
+#include <QStyleOptionComboBox>
+#include <QStyleOptionFrame>
 #include <QStylePlugin>
 #include <QtTest>
 
@@ -14,6 +16,55 @@ class DmtStyleTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void wellsRecedeBelowTheWindowInBothPalettes()
+    {
+        QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));
+        auto plugin = qobject_cast<QStylePlugin *>(loader.instance());
+        QVERIFY2(plugin, qPrintable(loader.errorString()));
+        std::unique_ptr<QStyle> style(plugin->create(QStringLiteral("DMT")));
+        QVERIFY(style != nullptr);
+
+        for (const QColor &surface : {QColor("#22262d"), QColor("#eceff2")}) {
+            QPalette palette;
+            palette.setColor(QPalette::Window, surface);
+            palette.setColor(QPalette::WindowText, surface.lightness() < 128 ? Qt::white : Qt::black);
+
+            QStyleOptionFrame frame;
+            frame.state = QStyle::State_Enabled;
+            frame.palette = palette;
+            frame.rect = QRect(0, 0, 144, 48);
+
+            QStyleOptionComboBox combo;
+            combo.state = frame.state;
+            combo.palette = palette;
+            combo.rect = frame.rect;
+            combo.frame = true;
+            combo.subControls = QStyle::SC_ComboBoxFrame;
+
+            const auto render = [&](auto draw) {
+                QImage image(frame.rect.size(), QImage::Format_ARGB32_Premultiplied);
+                image.fill(Qt::transparent);
+                QPainter painter(&image);
+                draw(&painter);
+                painter.end();
+                return image.pixelColor(frame.rect.center());
+            };
+            const QColor card = render([&](QPainter *painter) {
+                style->drawPrimitive(QStyle::PE_FrameGroupBox, &frame, painter);
+            });
+            const QColor field = render([&](QPainter *painter) {
+                style->drawPrimitive(QStyle::PE_FrameLineEdit, &frame, painter);
+            });
+            const QColor dropdown = render([&](QPainter *painter) {
+                style->drawComplexControl(QStyle::CC_ComboBox, &combo, painter);
+            });
+            QCOMPARE(card.alpha(), 255);
+            QVERIFY(card.lightness() < surface.lightness());
+            QVERIFY(field.lightness() < card.lightness());
+            QCOMPARE(dropdown, field);
+        }
+    }
+
     void glazeKeepsPrimaryAndToggleDistinct()
     {
         QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));

@@ -4832,6 +4832,10 @@ bool Style::drawFrameLineEditPrimitive(const QStyleOption *option, QPainter *pai
     const auto &rect(option->rect);
 
     auto background = palette.color(QPalette::Base);
+    const bool customBase = widget && widget->testAttribute(Qt::WA_SetPalette)
+        && background != QApplication::palette(widget).color(palette.currentColorGroup(), QPalette::Base);
+    if (!customBase && !(widget && widget->inherits("DolphinUrlNavigator")))
+        background = _helper->wellBackgroundColor(palette, true);
     auto outline(palette.color(QPalette::Highlight));
 
     bool isVisible = false;
@@ -4878,8 +4882,6 @@ bool Style::drawFrameLineEditPrimitive(const QStyleOption *option, QPainter *pai
 
     // make sure there is enough room to render frame
     if (rect.height() < 2 * Metrics::LineEdit_FrameWidth + option->fontMetrics.height()) {
-        const auto &background = palette.color(QPalette::Base);
-
         painter->setPen(Qt::NoPen);
         painter->setBrush(background);
         painter->drawRect(rect);
@@ -5035,9 +5037,7 @@ bool Style::drawFrameGroupBoxPrimitive(const QStyleOption *option, QPainter *pai
 
     // normal frame
     const auto &palette(option->palette);
-    const auto background(_helper->frameBackgroundColor(palette));
-    // const auto outline( _helper->frameOutlineColor( palette ) );
-
+    const auto background(_helper->wellBackgroundColor(palette, false));
     // const State& state( option->state );
     // const bool mouseOver ( widget->property("HOVER").toBool() );  // can cause crashes
 
@@ -5050,7 +5050,7 @@ bool Style::drawFrameGroupBoxPrimitive(const QStyleOption *option, QPainter *pai
 
     painter->setClipRegion(option->rect);
     _helper->renderWell(painter, QRectF(option->rect).adjusted(3.5, 3.5, -3.5, -3.5), _helper->frameRadius(),
-                        background, _helper->alphaColor(palette.color(QPalette::WindowText), 0.16));
+                        background, _helper->alphaColor(palette.color(QPalette::WindowText), 0.12));
 
     return true;
 }
@@ -6315,9 +6315,7 @@ bool Style::drawComboBoxLabelControl(const QStyleOption *option, QPainter *paint
         else
             textRole = QPalette::WindowText;
 
-    } else if (option->state & State_HasFocus || sunken)
-        textRole = QPalette::HighlightedText;
-    else
+    } else
         textRole = QPalette::ButtonText;
 
     // change pen color directly
@@ -6339,8 +6337,6 @@ bool Style::drawComboBoxLabelControl(const QStyleOption *option, QPainter *paint
                 mode = QIcon::Disabled;
             else if (editable)
                 mode = QIcon::Normal;
-            else if (!flat && hasFocus)
-                mode = QIcon::Selected;
             else if (mouseOver && flat)
                 mode = QIcon::Active;
             else
@@ -8625,13 +8621,11 @@ bool Style::drawComboBoxComplexControl(const QStyleOptionComplex *option, QPaint
                 _helper->renderToolButtonFrame(painter, rect, color, sunken);
 
             } else {
-                // define colors
-                // const auto shadow( _helper->shadowColor( palette ) );
-                // const auto outline( _helper->buttonOutlineColor( palette, mouseOver, hasFocus, opacity, mode ) );
-                const auto background(_helper->buttonBackgroundColor(palette, mouseOver, hasFocus, false, opacity, mode));
-
-                // render
-                _helper->renderButtonFrame(painter, rect, background, palette, hasFocus, sunken, mouseOver, enabled);
+                const QColor background = _helper->wellBackgroundColor(palette, true);
+                const QColor outline = _helper->buttonOutlineColor(palette, mouseOver, hasFocus, opacity, mode);
+                const QColor edge = KColorUtils::mix(background, outline, 0.65);
+                _helper->renderWell(painter, QRectF(rect).adjusted(2.5, 2.5, -2.5, -2.5),
+                                    _helper->frameRadius(PenWidth::NoPen, -3), background, edge);
             }
         }
     }
@@ -8680,12 +8674,6 @@ bool Style::drawComboBoxComplexControl(const QStyleOptionComplex *option, QPaint
 
         } else if (empty || !enabled)
             arrowColor = _helper->arrowColor(palette, QPalette::Disabled, QPalette::ButtonText);
-        // arrow in dropdown menu shoud use light color (highlightedtext) upon mouseover
-        else if (hasFocus)
-            arrowColor = palette.color(QPalette::HighlightedText);
-        // arrow in combo menu click should use light color in the On state (checked)
-        else if (state & State_On)
-            arrowColor = palette.color(QPalette::HighlightedText);
         else
             arrowColor = _helper->arrowColor(palette, QPalette::ButtonText);
 
@@ -8837,7 +8825,7 @@ bool Style::drawSliderComplexControl(const QStyleOptionComplex *option, QPainter
         auto grooveRect(subControlRect(CC_Slider, sliderOption, SC_SliderGroove, widget));
 
         // base color
-        const auto grooveColor(_helper->alphaColor(palette.color(QPalette::WindowText), 0.3));
+        const auto grooveColor(_helper->wellBackgroundColor(palette, true));
 
         if (!enabled)
             _helper->renderSliderGroove(painter, grooveRect, grooveColor);

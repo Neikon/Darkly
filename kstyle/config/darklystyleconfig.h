@@ -39,6 +39,8 @@ public:
     }
 
 private:
+    void savePastel();
+    bool m_savedPastelEnabled = false;
     bool m_savedVeilEnabled = true;
     std::list<QString> _shadowSizes = {"None", "Small", "Medium", "Large", "VeryLarge"};
 

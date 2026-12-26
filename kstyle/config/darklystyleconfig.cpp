@@ -48,6 +48,12 @@ namespace
 {
 constexpr auto veilGroup = "Effect-dmtmotion";
 constexpr auto veilKey = "VeilEnabled";
+
+QString dmtBaseScheme(const QString &scheme)
+{
+    const QString base = scheme.endsWith(QLatin1String("Pastel")) ? scheme.chopped(6) : scheme;
+    return base == QStringLiteral("DMTDark") || base == QStringLiteral("DMTLight") ? base : QString{};
+}
 }
 
 namespace Darkly
@@ -97,6 +103,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_mnemonicsMode, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_animationsEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_veilEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_pastelEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_animationsDuration, SIGNAL(valueChanged(int)), SLOT(updateChanged()));
     connect(_lineEditFocusAnimation, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_scrollBarAddLineButtons, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
@@ -226,6 +233,7 @@ void StyleConfig::save()
     StyleConfigData::setTerminalInactiveTint(_terminalInactiveTint->color());
 
     StyleConfigData::self()->save();
+    savePastel();
 
     const bool veilEnabled = _veilEnabled->isChecked();
     if (veilEnabled != m_savedVeilEnabled) {
@@ -251,6 +259,37 @@ void StyleConfig::save()
     QDBusConnection::sessionBus().send(message);
 }
 
+void StyleConfig::savePastel()
+{
+    const bool enabled = _pastelEnabled->isChecked();
+    if (enabled == m_savedPastelEnabled)
+        return;
+
+    const QString tool = QStandardPaths::findExecutable(QStringLiteral("plasma-apply-colorscheme"));
+    KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    const QString activeScheme = globals.group("General").readEntry("ColorScheme", QString{});
+    const QString base = dmtBaseScheme(activeScheme);
+    QProcess apply;
+    if (!tool.isEmpty() && !base.isEmpty()) {
+        apply.start(tool, {enabled ? base + QStringLiteral("Pastel") : base});
+        if (apply.waitForStarted(1000) && apply.waitForFinished(5000)
+            && apply.exitStatus() == QProcess::NormalExit && apply.exitCode() == 0) {
+            m_savedPastelEnabled = enabled;
+            if (enabled) {
+                // Use the native wallpaper provider for future changes, including slideshows.
+                globals.reparseConfiguration();
+                globals.group("General").writeEntry("accentColorFromWallpaper", true, KConfig::Notify);
+                if (!globals.sync())
+                    QMessageBox::warning(this, i18n("DMT Settings"), i18n("Could not enable Plasma’s wallpaper accent."));
+            }
+            return;
+        }
+    }
+
+    _pastelEnabled->setChecked(m_savedPastelEnabled);
+    QMessageBox::warning(this, i18n("DMT Settings"), i18n("Could not apply the DMT color scheme."));
+}
+
 //__________________________________________________________________
 void StyleConfig::defaults()
 {
@@ -258,6 +297,7 @@ void StyleConfig::defaults()
     load();
     if (_veilEnabled->isEnabled())
         _veilEnabled->setChecked(true);
+    _pastelEnabled->setChecked(false);
 }
 
 //__________________________________________________________________
@@ -412,13 +452,21 @@ void StyleConfig::updateChanged()
         _tabBGColor->setEnabled(false);
     }
 
-    emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled);
+    emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled
+                 || _pastelEnabled->isChecked() != m_savedPastelEnabled);
 }
 
 //__________________________________________________________________
 void StyleConfig::load()
 {
     StyleConfigData::self()->load();
+
+    const KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    const QString scheme = globals.group("General").readEntry("ColorScheme", QString{});
+    const QString base = dmtBaseScheme(scheme);
+    m_savedPastelEnabled = !base.isEmpty() && scheme != base;
+    _pastelEnabled->setChecked(m_savedPastelEnabled);
+    _pastelEnabled->setEnabled(!base.isEmpty() && !QStandardPaths::findExecutable(QStringLiteral("plasma-apply-colorscheme")).isEmpty());
 
     const KConfig config(QStringLiteral("kwinrc"), KConfig::NoGlobals);
     const auto group = config.group(veilGroup);

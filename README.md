@@ -38,6 +38,10 @@ The installer builds and installs DMT under `~/.local/opt/dmt` and registers its
 
 To return to another theme, select it in **Global Theme** and restore your previous desktop effects. Then run `./uninstall.sh` and sign out and back in. Your DMT settings are kept in `~/.config/dmtrc`.
 
+## Wallpaper colors
+
+With DMT Dark or Light selected, use **DMT Settings → General → Tint DMT with wallpaper colors (Pastel)** and click **Apply**. Plasma then tints the whole scheme, including window backgrounds, headers, menus, and the panel, whenever its wallpaper accent changes. Clear the checkbox to return to the fixed surface colors. Plasma keeps the wallpaper accent for selections and highlights.
+
 ## Blur in Konsole and other apps
 
 DMT uses KWin's built-in **Blur** effect for Frost. An app with a translucent background also needs to request blur for its own window. DMT Motion supplies Veil separately.
@@ -51,7 +55,7 @@ With Zen 1.28b (Flatpak) on Bazzite Wayland, a transparent test page showed the 
 
 | Tokamak idea | DMT implementation |
 | --- | --- |
-| **Pastel** | Opaque content and sidebars with individually tinted light and dark palettes. |
+| **Pastel** | Light and dark palettes with optional wallpaper tint across the color scheme. The opacity of content and sidebars follows the DMT transparency settings. |
 | **Wells** | Recessed fields, groups, and slider tracks with a hairline and soft inner shading. |
 | **Frost** | Menus, tooltips, dialogs, headers, status bars, and Plasma surfaces use a 90% tint where their surface supports alpha. Blur and contrast depend on the compositor. |
 | **Glaze** | Tonal hover, checked and pressed states, with a pointer-following highlight on push buttons and a distinct fill for primary actions. |

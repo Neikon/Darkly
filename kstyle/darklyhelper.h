@@ -139,6 +139,7 @@ public:
 
     //* frame background color
     QColor frameBackgroundColor(const QPalette &, QPalette::ColorGroup) const;
+    QColor wellBackgroundColor(const QPalette &, bool nested) const;
 
     //* arrow outline color
     QColor arrowColor(const QPalette &, QPalette::ColorGroup, QPalette::ColorRole) const;

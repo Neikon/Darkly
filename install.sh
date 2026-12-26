@@ -14,6 +14,8 @@ entries=(
     applications/kcm_dmtdecoration.desktop
     color-schemes/DMTDark.colors
     color-schemes/DMTLight.colors
+    color-schemes/DMTDarkPastel.colors
+    color-schemes/DMTLightPastel.colors
     icons/dmt
     icons/hicolor/scalable/apps/dmt-settings.svgz
     kstyle/themes/dmt.themerc

@@ -183,6 +183,14 @@ QColor Helper::frameBackgroundColor(const QPalette &palette, QPalette::ColorGrou
     return KColorUtils::mix(palette.color(group, QPalette::Window), palette.color(group, QPalette::Base), 0.3);
 }
 
+QColor Helper::wellBackgroundColor(const QPalette &palette, bool nested) const
+{
+    const QColor surface = palette.color(QPalette::Window);
+    if (isDarkTheme(palette))
+        return surface.darker(nested ? 140 : 118);
+    return surface.darker(nested ? 111 : 105);
+}
+
 //____________________________________________________________________
 QColor Helper::arrowColor(const QPalette &palette, QPalette::ColorGroup group, QPalette::ColorRole role) const
 {
@@ -1432,7 +1440,7 @@ void Helper::renderLineEditFade(QPainter *painter,
 
     const QRectF shape = QRectF(rect).adjusted(2.5, 2.5, -2.5, -2.5);
     const qreal focus = !enabled ? 0 : mode == AnimationFocus && opacity >= 0 ? qBound<qreal>(0, opacity, 1) : qreal(hasFocus);
-    const QColor edge = KColorUtils::mix(alphaColor(palette.color(QPalette::Text), 0.28), outline, focus);
+    const QColor edge = KColorUtils::mix(alphaColor(palette.color(QPalette::Text), 0.14), outline, focus);
     renderWell(painter, shape, frameRadius(PenWidth::NoPen, -3), background, edge);
 }
 
