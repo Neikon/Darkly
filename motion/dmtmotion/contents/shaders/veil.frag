@@ -4,6 +4,10 @@ uniform float veilLeft;
 uniform float veilTop;
 uniform float veilRight;
 uniform float veilBottom;
+uniform float veilAnchorLeft;
+uniform float veilAnchorTop;
+uniform float veilAnchorRight;
+uniform float veilAnchorBottom;
 uniform float veilFloor;
 uniform float veilAmount;
 
@@ -37,6 +41,12 @@ void main()
     vec2 distanceInPixels = max(max(lower - position, position - upper), vec2(0.0)) / pixel;
     float proximity = 1.0 - smoothstep(0.0, 200.0, length(distanceInPixels));
     float strength = veilAmount * mix(veilFloor, 1.0, proximity);
+    if (veilAnchorRight > veilAnchorLeft) {
+        vec2 anchorStart = vec2(veilAnchorLeft, veilAnchorTop);
+        vec2 anchorEnd = vec2(veilAnchorRight, veilAnchorBottom);
+        vec2 anchorDistance = max(max(anchorStart - position, position - anchorEnd), vec2(0.0)) / pixel;
+        strength *= smoothstep(0.0, 6.0, length(anchorDistance));
+    }
     vec4 original = texture(sampler, texcoord0);
     if (strength <= 0.001) {
         fragColor = original;

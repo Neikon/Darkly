@@ -142,6 +142,7 @@ try {
 
 const veilReach = 200;
 const veiledWindows = new Map();
+const veilAnchors = new WeakMap();
 const blurRole = Effect.WindowForceBlurRole;
 const veilBlurOwner = "DMT Veil";
 
@@ -162,7 +163,46 @@ function isVisible(window) {
     return window.visible && !window.deleted && !window.minimized;
 }
 
-function veilParameters(window, surface) {
+function containsPoint(rect, point) {
+    return point.x >= rect.x && point.x < rect.x + rect.width
+        && point.y >= rect.y && point.y < rect.y + rect.height;
+}
+
+function veilAnchor(surface, windows) {
+    if (surface.modal || !isVeilSurface(surface))
+        return null;
+
+    const popup = surface.geometry;
+    const previous = veilAnchors.get(surface);
+    if (previous && ["x", "y", "width", "height"].every((key) => previous.popup[key] === popup[key]))
+        return previous.anchor;
+
+    const parent = surface.transientFor();
+    const inherited = parent && veilAnchors.get(parent);
+    const cursor = effects.cursorPos;
+    let anchor = inherited ? inherited.anchor : null;
+    if (!inherited && cursor && popupOrigin(surface)) {
+        const owner = windows.slice().reverse().find((window) =>
+            (parent ? window === parent : window.windowClass.split(" ", 1)[0] === surface.windowClass.split(" ", 1)[0])
+                && containsPoint(window.geometry, cursor));
+        if (owner?.dock) {
+            // Plasma publishes the task button rectangle on the task's application window.
+            const task = windows.find((window) => window.normalWindow && containsPoint(window.iconGeometry, cursor));
+            const size = Math.min(owner.geometry.width, owner.geometry.height, 48);
+            const rect = task ? task.iconGeometry
+                : { x: cursor.x - size / 2, y: cursor.y - size / 2, width: size, height: size };
+            anchor = { owner, rect };
+        } else if (owner && !isVeilSurface(owner)) {
+            // Wayland normally exposes the popup's parent, but not the control's bounds.
+            anchor = { owner, rect: { x: cursor.x - 22, y: cursor.y - 22, width: 44, height: 44 } };
+        }
+    }
+
+    veilAnchors.set(surface, { popup, anchor });
+    return anchor;
+}
+
+function veilParameters(window, surface, anchor) {
     const bounds = window.expandedGeometry;
     const rect = surface.geometry;
     if (bounds.width <= 0 || bounds.height <= 0)
@@ -173,7 +213,12 @@ function veilParameters(window, surface) {
     if (!surface.modal && Math.hypot(dx, dy) >= veilReach)
         return null;
 
+    const source = anchor?.owner === window ? anchor.rect : null;
     return {
+        veilAnchorLeft: source ? (source.x - bounds.x) / bounds.width : 0,
+        veilAnchorTop: source ? (source.y - bounds.y) / bounds.height : 0,
+        veilAnchorRight: source ? (source.x + source.width - bounds.x) / bounds.width : 0,
+        veilAnchorBottom: source ? (source.y + source.height - bounds.y) / bounds.height : 0,
         veilLeft: (rect.x - bounds.x) / bounds.width,
         veilTop: (rect.y - bounds.y) / bounds.height,
         veilRight: (rect.x + rect.width - bounds.x) / bounds.width,
@@ -237,10 +282,11 @@ function updateVeil(closing) {
     if (surface && isVeilSurface(surface)) {
         const behind = windows.slice(0, windows.indexOf(surface));
         const owners = surface.modal ? surface.mainWindows() : null;
+        const anchor = veilAnchor(surface, behind);
         for (const window of behind) {
             if (owners ? !owners.includes(window) : isVeilSurface(window) || window.lockScreen || window.splash)
                 continue;
-            const parameters = veilParameters(window, surface);
+            const parameters = veilParameters(window, surface, anchor);
             if (parameters) {
                 targets.add(window);
                 applyVeil(window, parameters);
@@ -279,7 +325,11 @@ function track(window) {
     manage(window);
     window.windowModalityChanged.connect(() => updateVeil());
     window.windowFrameGeometryChanged.connect(() => updateVeil());
-    window.windowHiddenChanged.connect(() => updateVeil());
+    window.windowHiddenChanged.connect(() => {
+        if (!isVisible(window))
+            veilAnchors.delete(window);
+        updateVeil();
+    });
 }
 
 for (const window of effects.stackingOrder)
