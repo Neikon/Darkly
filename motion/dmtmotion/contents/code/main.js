@@ -169,6 +169,28 @@ function containsPoint(rect, point) {
         && point.y >= rect.y && point.y < rect.y + rect.height;
 }
 
+function popupTriggerRect(surface, cursor, bounds) {
+    const popup = surface.geometry;
+    const bottom = popup.y + popup.height;
+    const offset = Math.max(popup.y - cursor.y, cursor.y - bottom);
+    const inset = surface.comboBox || offset >= 4 ? 0 : Math.min(12, popup.width / 4);
+
+    // shortcut: the scripting API exposes the popup geometry, use the actual control bounds if they become available.
+    // An opening aligned with the control spans its width. Context menus usually start at the pointer.
+    if (!surface.tooltip && !surface.popupMenu && offset > 0 && offset <= 48
+        && cursor.x >= popup.x + inset && cursor.x <= popup.x + popup.width - inset) {
+        const height = Math.max(36, offset + 12);
+        const above = cursor.y < popup.y;
+        const top = Math.max(bounds.y, above ? popup.y - height : bottom);
+        const end = Math.min(bounds.y + bounds.height, above ? popup.y : bottom + height);
+        const left = Math.max(bounds.x, popup.x);
+        const right = Math.min(bounds.x + bounds.width, popup.x + popup.width);
+        if (right > left && end > top)
+            return { x: left, y: top, width: right - left, height: end - top };
+    }
+    return { x: cursor.x - 22, y: cursor.y - 22, width: 44, height: 44 };
+}
+
 function veilAnchor(surface, windows) {
     if (surface.modal || !isVeilSurface(surface))
         return null;
@@ -194,8 +216,7 @@ function veilAnchor(surface, windows) {
                 : { x: cursor.x - size / 2, y: cursor.y - size / 2, width: size, height: size };
             anchor = { owner, rect };
         } else if (owner && !isVeilSurface(owner)) {
-            // Wayland normally exposes the popup's parent, but not the control's bounds.
-            anchor = { owner, rect: { x: cursor.x - 22, y: cursor.y - 22, width: 44, height: 44 } };
+            anchor = { owner, rect: popupTriggerRect(surface, cursor, owner.geometry) };
         }
     }
 
