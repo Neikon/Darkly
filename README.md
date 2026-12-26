@@ -48,6 +48,10 @@ With DMT Dark or DMT Light selected, open **DMT Settings → General → Color p
 
 Material 3 reads local wallpaper images, including Plasma wallpaper packages, or a solid color when the wallpaper plugin exposes one. Plugins that do not expose an image or a color use the Material fallback. [Material 3 color sources](https://m3.material.io/styles/color/dynamic/choosing-a-source)
 
+## Plasma panel opacity
+
+With **DMT** selected in **Plasma Style**, open **DMT Settings → Transparency → Plasma** and adjust **Panel background** from 0% to 100%. Click **Apply** to update all Plasma panels. The slider changes the panel background fill. KWin's **Blur** effect controls the blur behind it. The default 90% restores the original DMT Plasma style.
+
 ## GTK and libadwaita colors
 
 In **DMT Settings → General**, select **Use DMT colors in GTK and libadwaita apps**. It uses Plasma’s GTK color export and follows the current Plasma palette, including Pastel and Material 3. Reopen GTK apps after toggling the option or changing colors if they keep a cached palette. Flatpaks need access to the GTK configuration and may use their own stylesheet.

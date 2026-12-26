@@ -1,6 +1,6 @@
 ### configuration plugin
 add_definitions(-DTRANSLATION_DOMAIN=\"darkly_style_config\")
-set(kstyle_darkly_config_PART_SRCS darklystyleconfig.cpp gtkpalette.cpp)
+set(kstyle_darkly_config_PART_SRCS darklystyleconfig.cpp gtkpalette.cpp plasmapanelopacity.cpp)
 
 set(kstyle_darkly_config_PART_SRCS ${kstyle_darkly_config_PART_SRCS} darklystyleconfigmodule.cpp)
 

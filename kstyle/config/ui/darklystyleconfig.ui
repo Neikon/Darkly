@@ -1712,6 +1712,57 @@
         </widget>
        </item>
        <item row="13" column="0" colspan="4">
+        <widget class="QGroupBox" name="_panelOpacitySettings">
+         <property name="title">
+          <string>Plasma</string>
+         </property>
+         <property name="toolTip">
+          <string>Available with the DMT Plasma style. 100% is opaque.</string>
+         </property>
+         <layout class="QHBoxLayout" name="panelOpacityLayout">
+          <item>
+           <widget class="QLabel" name="_panelOpacityLabel">
+            <property name="text">
+             <string>Panel background:</string>
+            </property>
+            <property name="buddy">
+             <cstring>_panelOpacity</cstring>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QSlider" name="_panelOpacity">
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <property name="tickPosition">
+             <enum>QSlider::TickPosition::TicksBelow</enum>
+            </property>
+            <property name="tickInterval">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QSpinBox" name="_panelOpacityPercent">
+            <property name="accessibleName">
+             <string>Panel background opacity</string>
+            </property>
+            <property name="suffix">
+             <string notr="true">%</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="14" column="0" colspan="4">
         <widget class="QGroupBox" name="_gtkOpacitySettings">
          <property name="title">
           <string>GTK and libadwaita</string>

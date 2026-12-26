@@ -19,6 +19,7 @@
  *************************************************************************/
 
 #include "darklystyleconfig.h"
+#include "plasmapanelopacity.h"
 
 #include "../config-darkly.h"
 #include "../darkly.h"
@@ -126,6 +127,10 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_scrollBarAddLineButtons, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_scrollBarSubLineButtons, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_windowDragMode, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
+    connect(_panelOpacity, &QSlider::valueChanged, _panelOpacityPercent, &QSpinBox::setValue);
+    connect(_panelOpacityPercent, QOverload<int>::of(&QSpinBox::valueChanged), _panelOpacity, &QSlider::setValue);
+    connect(_panelOpacity, &QSlider::valueChanged, this, &StyleConfig::updateChanged);
+
     connect(_menuOpacity, &QAbstractSlider::valueChanged, this, &StyleConfig::updateChanged);
     connect(_menuOpacity, SIGNAL(valueChanged(int)), _menuOpacitySpinBox, SLOT(setValue(int)));
     connect(_menuOpacitySpinBox, SIGNAL(valueChanged(int)), _menuOpacity, SLOT(setValue(int)));
@@ -252,6 +257,14 @@ void StyleConfig::save()
     saveGtkPalette();
     StyleConfigData::self()->save();
     savePaletteMode();
+    if (_panelOpacity->isEnabled() && _panelOpacity->value() != m_savedPanelOpacity) {
+        if (applyPlasmaPanelOpacity(_panelOpacity->value())) {
+            m_savedPanelOpacity = _panelOpacity->value();
+        } else {
+            _panelOpacity->setValue(m_savedPanelOpacity);
+            QMessageBox::warning(this, i18n("DMT Settings"), i18n("Could not apply the Plasma panel opacity."));
+        }
+    }
 
     const bool veilEnabled = _veilEnabled->isChecked();
     if (veilEnabled != m_savedVeilEnabled) {
@@ -340,6 +353,8 @@ void StyleConfig::defaults()
         _paletteMode->setCurrentIndex(0);
     _gtkPaletteEnabled->setChecked(false);
     setGtkOpacityControls({});
+    if (_panelOpacity->isEnabled())
+        _panelOpacity->setValue(defaultPanelOpacity);
 }
 
 //__________________________________________________________________
@@ -497,7 +512,8 @@ void StyleConfig::updateChanged()
     emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled
                  || _paletteMode->currentIndex() != m_savedPaletteMode
                  || _gtkPaletteEnabled->isChecked() != m_savedGtkPaletteEnabled
-                 || gtkOpacityControls() != savedGtkOpacity());
+                 || gtkOpacityControls() != savedGtkOpacity()
+                 || _panelOpacity->value() != m_savedPanelOpacity);
 }
 
 //__________________________________________________________________
@@ -509,6 +525,12 @@ void StyleConfig::load()
     _gtkPaletteEnabled->setChecked(m_savedGtkPaletteEnabled);
     _gtkOpacitySettings->setEnabled(m_savedGtkPaletteEnabled);
     setGtkOpacityControls(savedGtkOpacity());
+
+    const auto panelOpacity = plasmaPanelOpacity();
+    m_savedPanelOpacity = panelOpacity.value_or(defaultPanelOpacity);
+    _panelOpacity->setValue(m_savedPanelOpacity);
+    _panelOpacityPercent->setValue(m_savedPanelOpacity);
+    _panelOpacitySettings->setEnabled(panelOpacity.has_value());
 
     const KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     const QString scheme = globals.group("General").readEntry("ColorScheme", QString{});
