@@ -53,7 +53,7 @@ Material 3 reads local wallpaper images, including Plasma wallpaper packages, or
 
 ## Plasma panel opacity
 
-With **DMT** selected in **Plasma Style**, open **DMT Settings → Transparency → Plasma** and adjust **Panel background** from 0% to 100%. Click **Apply** to update all Plasma panels. The slider changes the panel background fill. KWin's active blur effect controls the blur behind it. The default 90% restores the original DMT Plasma style.
+With **DMT** selected in **Plasma Style**, open **DMT Settings → Transparency → Plasma** and adjust **Panel background** from 0% to 100%. Click **Apply** to update all Plasma panels. The slider changes the panel background fill. KWin's active blur effect controls the blur behind it. DMT replaces the current custom opacity variant each time you apply a different value. The default 90% restores the original DMT Plasma style and removes the custom variant.
 
 ## GTK and libadwaita colors
 

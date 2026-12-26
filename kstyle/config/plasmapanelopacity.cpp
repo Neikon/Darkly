@@ -20,10 +20,10 @@ namespace
 {
 const QString themeRoot = QStringLiteral("plasma/desktoptheme/");
 const QString baseTheme = QStringLiteral("dmt");
-const QString themePrefix = QStringLiteral("dmt-panel-v5-");
+const QString themePrefix = QStringLiteral("dmt-panel-v6-");
 const QStringList managedThemePrefixes = {
     QStringLiteral("dmt-panel-"), QStringLiteral("dmt-panel-v2-"), QStringLiteral("dmt-panel-v3-"),
-    QStringLiteral("dmt-panel-v4-"), themePrefix,
+    QStringLiteral("dmt-panel-v4-"), QStringLiteral("dmt-panel-v5-"), themePrefix,
 };
 const QString asset = QStringLiteral("widgets/panel-background.svg");
 const QString metadataFile = QStringLiteral("metadata.json");
@@ -106,7 +106,7 @@ bool prepareTheme(const QString &name, const QString &sourcePath, int opacity)
     if (plugin.isEmpty())
         return false;
     plugin.insert(QStringLiteral("Id"), name);
-    plugin.insert(QStringLiteral("Name"), QStringLiteral("DMT (%1% panel)").arg(opacity));
+    plugin.insert(QStringLiteral("Name"), QStringLiteral("DMT (Custom panel opacity)"));
     information.insert(QStringLiteral("KPlugin"), plugin);
     information.insert(opacityKey, opacity);
 
@@ -150,19 +150,19 @@ bool applyPlasmaPanelOpacity(int opacity)
         return false;
 
     const QString target = opacity == defaultPanelOpacity ? baseTheme : themePrefix + QString::number(opacity);
-    if (current == target)
-        return true;
-    if (target != baseTheme && !prepareTheme(target, source, opacity))
-        return false;
+    if (current != target) {
+        if (target != baseTheme && !prepareTheme(target, source, opacity))
+            return false;
 
-    // Plasma watches this setting and reloads the new style, including its SVG cache.
-    theme.writeEntry("name", target, KConfig::Notify);
-    if (theme.readEntry("name", QString{}) != target || !config.sync())
-        return false;
-    // Keep the previous style while Plasma processes the theme change.
+        // A different ID makes Plasma reload the SVG before keeping just the newly selected variant.
+        theme.writeEntry("name", target, KConfig::Notify);
+        if (theme.readEntry("name", QString{}) != target || !config.sync())
+            return false;
+    }
+
     const QDir root = userThemes();
     for (const auto &name : root.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-        if (name != current && name != target && managedOpacity(name))
+        if (name != target && managedOpacity(name))
             QDir(root.filePath(name)).removeRecursively();
     }
     return true;
@@ -171,10 +171,10 @@ void refreshPlasmaPanelStyle()
 {
     const KConfig config(QStringLiteral("plasmarc"), KConfig::NoGlobals);
     const auto name = config.group("Theme").readEntry("name", QString{});
-    if (!name.startsWith(themePrefix)) {
-        const auto opacity = managedOpacity(name);
-        if (opacity)
-            applyPlasmaPanelOpacity(*opacity);
+    if (name == baseTheme) {
+        applyPlasmaPanelOpacity(defaultPanelOpacity);
+    } else if (const auto opacity = managedOpacity(name)) {
+        applyPlasmaPanelOpacity(*opacity);
     }
 }
 
