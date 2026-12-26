@@ -274,9 +274,17 @@ function updateVeil(closing) {
         return;
 
     const windows = effects.stackingOrder.filter((window) => window !== closing && isVisible(window));
-    const surface = effects.hasActiveFullScreenEffect
+    let surface = effects.hasActiveFullScreenEffect
         ? null
         : windows.slice().reverse().find((window) => isVeilSurface(window) || window.normalWindow);
+    // Keep Veil centered on the menu when one of its rows opens a tooltip or submenu.
+    while (surface && !surface.modal && isVeilSurface(surface)) {
+        const parent = surface.transientFor();
+        const parentIndex = windows.indexOf(parent);
+        if (parentIndex < 0 || parentIndex >= windows.indexOf(surface) || !isVeilSurface(parent))
+            break;
+        surface = parent;
+    }
     const targets = new Set();
 
     if (surface && isVeilSurface(surface)) {
