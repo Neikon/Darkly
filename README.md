@@ -34,7 +34,7 @@ The installer builds and installs DMT under `~/.local/opt/dmt` and registers its
 
 1. Sign out and sign back in to load DMT's Qt plugins.
 2. In **System Settings → Colors & Themes → Global Theme**, choose **DMT Dark** or **DMT Light**. DMT also appears individually in **Application Style**, **Plasma Style**, and **Window Decorations**. Open `dmt-settings6` for Darkly's inherited style and decoration settings, which DMT stores in `dmtrc`.
-3. Enable **Blur** in **Desktop Effects** for Frost. To try the experimental window animations and Veil, enable **DMT Motion** and turn off **Maximize**, **Squash**, and **Dialog Parent** to avoid duplicate effects. KWin may disable animation effects on software renderers. In **DMT Settings → Animations**, clear **Enable Veil** to keep DMT Motion without the blur around menus, tooltips, and dialogs.
+3. In **Desktop Effects**, use **Blur** for Frost. If you already use **Better Blur DX**, keep only that blur effect active. To try the experimental window animations and Veil, enable **DMT Motion** and turn off **Maximize**, **Squash**, and **Dialog Parent** to avoid duplicate effects. KWin may disable animation effects on software renderers. In **DMT Settings → Animations**, clear **Enable Veil** to keep DMT Motion without the blur around menus, tooltips, and dialogs.
 
 To return to another theme, select it in **Global Theme** and restore your previous desktop effects. Then run `./uninstall.sh` and sign out and back in. Your DMT settings are kept in `~/.config/dmtrc`.
 
@@ -50,7 +50,7 @@ Material 3 reads local wallpaper images, including Plasma wallpaper packages, or
 
 ## Plasma panel opacity
 
-With **DMT** selected in **Plasma Style**, open **DMT Settings → Transparency → Plasma** and adjust **Panel background** from 0% to 100%. Click **Apply** to update all Plasma panels. The slider changes the panel background fill. KWin's **Blur** effect controls the blur behind it. The default 90% restores the original DMT Plasma style.
+With **DMT** selected in **Plasma Style**, open **DMT Settings → Transparency → Plasma** and adjust **Panel background** from 0% to 100%. Click **Apply** to update all Plasma panels. The slider changes the panel background fill. KWin's active blur effect controls the blur behind it. The default 90% restores the original DMT Plasma style.
 
 ## GTK and libadwaita colors
 
@@ -68,6 +68,8 @@ DMT uses KWin's built-in **Blur** effect for Frost. An app with a translucent ba
 - **Zen Browser.** In `about:config`, set `zen.widget.linux.transparency` and `browser.tabs.allow_transparent_browser` to `true`. For a translucent sidebar, also set `zen.theme.acrylic-sidebar` to `true`. Restart Zen. Opaque page backgrounds still cover the desktop.
 
 With Zen 1.28b (Flatpak) on Bazzite Wayland, a transparent test page showed the desktop clearly. The browser never sent a blur request to KWin during the test, so the background stayed sharp. To blur behind Zen or similar apps, **Better Blur DX** is an optional replacement for KWin's built-in Blur. Its force-blur rules let you target individual translucent windows.
+
+Use one blur effect at a time. When switching between **Blur** and **Better Blur DX**, disable the current effect and click **Apply** before enabling the other. If blur extends outside a floating panel after switching effects, disable both, click **Apply**, then enable your chosen effect. [KWin floating panel issue](https://bugs.kde.org/show_bug.cgi?id=517396) · [Better Blur DX compatibility](https://github.com/xarblu/kwin-effects-better-blur-dx#incompatibility-with-other-effects)
 
 ## Design coverage
 
