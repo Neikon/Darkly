@@ -191,6 +191,26 @@ function popupTriggerRect(surface, cursor, bounds) {
     return { x: cursor.x - 22, y: cursor.y - 22, width: 44, height: 44 };
 }
 
+function decorationTooltipAnchor(surface, windows, cursor) {
+    // KWin's own tooltips are internal QWindows. The script sees them as popups, without a transient parent.
+    const windowTypeMask = 0xff; // Qt::WindowType_Mask
+    const toolTipType = 0x0d; // Qt::ToolTip
+    if ((surface.internalWindow?.flags & windowTypeMask) !== toolTipType)
+        return null;
+
+    const owner = windows.slice().reverse().find((window) => containsPoint(window.geometry, cursor));
+    const titlebarHeight = owner?.contentsRect?.y;
+    if (!owner?.hasDecoration || !titlebarHeight || cursor.y >= owner.geometry.y + titlebarHeight)
+        return null;
+
+    const frame = owner.geometry;
+    // shortcut: the scripting API exposes the title bar height, use the button bounds if they become available.
+    const width = Math.max(24, Math.min(44, titlebarHeight));
+    const left = Math.max(frame.x, cursor.x - width / 2);
+    const right = Math.min(frame.x + frame.width, cursor.x + width / 2);
+    return { owner, rect: { x: left, y: frame.y, width: right - left, height: titlebarHeight } };
+}
+
 function veilAnchor(surface, windows) {
     if (surface.modal || !isVeilSurface(surface))
         return null;
@@ -205,7 +225,8 @@ function veilAnchor(surface, windows) {
     const cursor = effects.cursorPos;
     let anchor = inherited ? inherited.anchor : null;
     if (!inherited && cursor && popupOrigin(surface)) {
-        const owner = windows.slice().reverse().find((window) =>
+        anchor = decorationTooltipAnchor(surface, windows, cursor);
+        const owner = anchor ? null : windows.slice().reverse().find((window) =>
             (parent ? window === parent : window.windowClass.split(" ", 1)[0] === surface.windowClass.split(" ", 1)[0])
                 && containsPoint(window.geometry, cursor));
         if (owner?.dock) {
