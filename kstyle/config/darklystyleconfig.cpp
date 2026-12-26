@@ -24,6 +24,7 @@
 #include "../darkly.h"
 #include "darklystyleconfigdata.h"
 #include "darklystyleversion.h"
+#include "gtkpalette.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <QDBusConnection>
@@ -104,6 +105,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_animationsEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_veilEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_pastelEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_gtkPaletteEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_animationsDuration, SIGNAL(valueChanged(int)), SLOT(updateChanged()));
     connect(_lineEditFocusAnimation, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_scrollBarAddLineButtons, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
@@ -235,6 +237,14 @@ void StyleConfig::save()
     StyleConfigData::self()->save();
     savePastel();
 
+    const bool gtkEnabled = _gtkPaletteEnabled->isChecked();
+    if (gtkEnabled != m_savedGtkPaletteEnabled && !setGtkPaletteEnabled(gtkEnabled)) {
+        QMessageBox::warning(this, i18n("DMT Settings"),
+                             i18n("Could not update the GTK stylesheets. Make sure Plasma’s GTK integration is installed and the user stylesheets are writable."));
+    }
+    m_savedGtkPaletteEnabled = gtkPaletteEnabled();
+    _gtkPaletteEnabled->setChecked(m_savedGtkPaletteEnabled);
+
     const bool veilEnabled = _veilEnabled->isChecked();
     if (veilEnabled != m_savedVeilEnabled) {
         KConfig config(QStringLiteral("kwinrc"), KConfig::NoGlobals);
@@ -298,6 +308,7 @@ void StyleConfig::defaults()
     if (_veilEnabled->isEnabled())
         _veilEnabled->setChecked(true);
     _pastelEnabled->setChecked(false);
+    _gtkPaletteEnabled->setChecked(false);
 }
 
 //__________________________________________________________________
@@ -453,13 +464,17 @@ void StyleConfig::updateChanged()
     }
 
     emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled
-                 || _pastelEnabled->isChecked() != m_savedPastelEnabled);
+                 || _pastelEnabled->isChecked() != m_savedPastelEnabled
+                 || _gtkPaletteEnabled->isChecked() != m_savedGtkPaletteEnabled);
 }
 
 //__________________________________________________________________
 void StyleConfig::load()
 {
     StyleConfigData::self()->load();
+
+    m_savedGtkPaletteEnabled = gtkPaletteEnabled();
+    _gtkPaletteEnabled->setChecked(m_savedGtkPaletteEnabled);
 
     const KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     const QString scheme = globals.group("General").readEntry("ColorScheme", QString{});

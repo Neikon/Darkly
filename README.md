@@ -42,6 +42,12 @@ To return to another theme, select it in **Global Theme** and restore your previ
 
 With DMT Dark or Light selected, use **DMT Settings → General → Tint DMT with wallpaper colors (Pastel)** and click **Apply**. Plasma then tints the whole scheme, including window backgrounds, headers, menus, and the panel, whenever its wallpaper accent changes. Clear the checkbox to return to the fixed surface colors. Plasma keeps the wallpaper accent for selections and highlights.
 
+## GTK and libadwaita colors
+
+In **DMT Settings → General**, select **Use DMT colors in GTK and libadwaita apps**. It uses Plasma’s GTK color export and follows the current Plasma palette, including Pastel. Reopen GTK apps after toggling the option or changing colors if they keep a cached palette. Flatpaks need access to the GTK configuration and may use their own stylesheet.
+
+Clear the checkbox to remove DMT’s GTK color rules. Existing GTK stylesheets and Plasma’s own GTK integration are preserved. Turn the option off before uninstalling if you want to remove the user color rules.
+
 ## Blur in Konsole and other apps
 
 DMT uses KWin's built-in **Blur** effect for Frost. An app with a translucent background also needs to request blur for its own window. DMT Motion supplies Veil separately.

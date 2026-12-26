@@ -1,0 +1,70 @@
+/* Color roles exported by Plasma's GTK integration. */
+@define-color theme_bg_color @theme_bg_color_breeze;
+@define-color theme_fg_color @theme_fg_color_breeze;
+@define-color theme_base_color @theme_base_color_breeze;
+@define-color theme_text_color @theme_text_color_breeze;
+@define-color theme_selected_bg_color @theme_selected_bg_color_breeze;
+@define-color theme_selected_fg_color @theme_selected_fg_color_breeze;
+
+.background {
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
+}
+
+headerbar, .titlebar {
+  background-color: @theme_header_background_breeze;
+  background-image: none;
+  color: @theme_header_foreground_breeze;
+}
+
+headerbar:backdrop, .titlebar:backdrop {
+  background-color: @theme_header_background_backdrop_breeze;
+  color: @theme_header_foreground_backdrop_breeze;
+}
+
+entry, .view, textview text {
+  background-color: @theme_base_color;
+  color: @theme_text_color;
+}
+
+entry:disabled, .view:disabled, textview:disabled text {
+  background-color: @insensitive_base_color_breeze;
+  color: @insensitive_base_fg_color_breeze;
+}
+
+entry selection, textview text selection, .view:selected, row:selected {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+button.suggested-action, switch:checked, checkbutton check:checked, checkbutton radio:checked,
+scale highlight, progressbar progress {
+  background-color: @theme_selected_bg_color_breeze;
+  background-image: none;
+  color: @theme_selected_fg_color_breeze;
+}
+
+button.suggested-action:hover:not(:disabled), switch:checked:hover:not(:disabled) {
+  background-color: @theme_hovering_selected_bg_color_breeze;
+}
+
+button.suggested-action:disabled, switch:checked:disabled, checkbutton:disabled check:checked,
+checkbutton:disabled radio:checked {
+  background-color: @insensitive_selected_bg_color_breeze;
+  color: @insensitive_selected_fg_color_breeze;
+}
+
+entry:focus {
+  border-color: @theme_view_active_decoration_color_breeze;
+  box-shadow: inset 0 0 0 1px @theme_view_active_decoration_color_breeze;
+}
+
+menu, popover.background, popover > contents {
+  background-color: @tooltip_background_breeze;
+  color: @tooltip_text_breeze;
+}
+
+tooltip.background {
+  background-color: @tooltip_background_breeze;
+  color: @tooltip_text_breeze;
+}

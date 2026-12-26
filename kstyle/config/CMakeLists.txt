@@ -1,6 +1,6 @@
 ### configuration plugin
 add_definitions(-DTRANSLATION_DOMAIN=\"darkly_style_config\")
-set(kstyle_darkly_config_PART_SRCS darklystyleconfig.cpp)
+set(kstyle_darkly_config_PART_SRCS darklystyleconfig.cpp gtkpalette.cpp)
 
 set(kstyle_darkly_config_PART_SRCS ${kstyle_darkly_config_PART_SRCS} darklystyleconfigmodule.cpp)
 
@@ -12,6 +12,12 @@ kcoreaddons_add_plugin(dmtstyleconfig SOURCES
     ${kstyle_darkly_config_PART_SRCS}
     ${kstyle_darkly_config_PART_FORMS_HEADERS}
     INSTALL_NAMESPACE "kstyle_config"
+)
+
+qt6_add_resources(dmtstyleconfig "dmt_gtk_palette"
+    PREFIX "/dmt/gtk"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/gtk"
+    FILES gtk/common.css gtk/gtk4.css
 )
 
 target_link_libraries(dmtstyleconfig Qt6::Core Qt6::Gui Qt6::Widgets Qt6::DBus)

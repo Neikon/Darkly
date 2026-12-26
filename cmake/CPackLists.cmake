@@ -18,6 +18,7 @@ if(BUILD_RPMS)
     install(FILES COPYING DESTINATION share/licenses/dmt)
     set(CPACK_RPM_USER_FILELIST "%license /usr/share/licenses/dmt/COPYING")
     set(CPACK_RPM_PACKAGE_REQUIRES "plasma-workspace")
+    set(CPACK_RPM_PACKAGE_RECOMMENDS "kde-gtk-config")
     set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
         /usr/bin /usr/lib64/qt6 /usr/lib64/qt6/plugins
         /usr/lib64/qt6/plugins/styles /usr/lib64/qt6/plugins/kstyle_config
@@ -33,6 +34,7 @@ else()
     set(CPACK_DEBIAN_PACKAGE_SECTION "kde")
     install(FILES COPYING DESTINATION share/doc/dmt RENAME copyright)
     set(CPACK_DEBIAN_PACKAGE_DEPENDS "plasma-workspace")
+    set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "kde-config-gtk-style")
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS TRUE)
 endif()
 

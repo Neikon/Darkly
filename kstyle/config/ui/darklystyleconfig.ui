@@ -452,6 +452,16 @@
          </property>
         </widget>
        </item>
+       <item row="13" column="0" colspan="2">
+        <widget class="QCheckBox" name="_gtkPaletteEnabled">
+         <property name="text">
+          <string>Use DMT colors in GTK and libadwaita apps</string>
+         </property>
+         <property name="toolTip">
+          <string>Sync colors through Plasma’s GTK integration. Reopen GTK apps to refresh their palette.</string>
+         </property>
+        </widget>
+       </item>
        <item row="52" column="1">
         <widget class="QLabel" name="_versionNumber">
          <property name="font">
