@@ -20,9 +20,10 @@ namespace
 {
 const QString themeRoot = QStringLiteral("plasma/desktoptheme/");
 const QString baseTheme = QStringLiteral("dmt");
-const QString themePrefix = QStringLiteral("dmt-panel-v4-");
+const QString themePrefix = QStringLiteral("dmt-panel-v5-");
 const QStringList managedThemePrefixes = {
-    QStringLiteral("dmt-panel-"), QStringLiteral("dmt-panel-v2-"), QStringLiteral("dmt-panel-v3-"), themePrefix,
+    QStringLiteral("dmt-panel-"), QStringLiteral("dmt-panel-v2-"), QStringLiteral("dmt-panel-v3-"),
+    QStringLiteral("dmt-panel-v4-"), themePrefix,
 };
 const QString asset = QStringLiteral("widgets/panel-background.svg");
 const QString metadataFile = QStringLiteral("metadata.json");
