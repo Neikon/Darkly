@@ -6,6 +6,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include <algorithm>
 #include <array>
 
 namespace Darkly
@@ -32,7 +33,20 @@ bool writeStylesheet(const QString &path, const QByteArray &contents)
     return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size() && file.commit();
 }
 
-bool prepareStylesheet(int version, bool enabled, Stylesheet &style)
+QByteArray surfaceColors(const GtkSurfaceOpacity &opacity)
+{
+    const auto alpha = [](int percent) { return QByteArray::number(std::clamp(percent, 0, 100) / 100.0); };
+    const auto window = alpha(opacity.window);
+    const auto header = alpha(opacity.header);
+    const auto popup = alpha(opacity.popup);
+    return "@define-color dmt_window_bg alpha(@theme_bg_color_breeze, " + window + ");\n"
+        + "@define-color dmt_view_bg alpha(@theme_base_color_breeze, " + window + ");\n"
+        + "@define-color dmt_header_bg alpha(@theme_header_background_breeze, " + header + ");\n"
+        + "@define-color dmt_header_backdrop alpha(@theme_header_background_backdrop_breeze, " + header + ");\n"
+        + "@define-color dmt_popup_bg alpha(@tooltip_background_breeze, " + popup + ");\n";
+}
+
+bool prepareStylesheet(int version, bool enabled, const GtkSurfaceOpacity &opacity, Stylesheet &style)
 {
     const QString directory = gtkConfigDir(version);
     style.path = directory + QStringLiteral("gtk.css");
@@ -61,7 +75,7 @@ bool prepareStylesheet(int version, bool enabled, Stylesheet &style)
         QFile common(QStringLiteral(":/dmt/gtk/common.css"));
         if (!common.open(QIODevice::ReadOnly))
             return false;
-        style.updated += beginMarker + common.readAll().trimmed();
+        style.updated += beginMarker + surfaceColors(opacity) + common.readAll().trimmed();
         if (version == 4) {
             QFile gtk4(QStringLiteral(":/dmt/gtk/gtk4.css"));
             if (!gtk4.open(QIODevice::ReadOnly))
@@ -84,10 +98,10 @@ bool gtkPaletteEnabled()
     return false;
 }
 
-bool setGtkPaletteEnabled(bool enabled)
+bool applyGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity)
 {
     std::array<Stylesheet, 2> styles;
-    if (!prepareStylesheet(3, enabled, styles[0]) || !prepareStylesheet(4, enabled, styles[1]))
+    if (!prepareStylesheet(3, enabled, opacity, styles[0]) || !prepareStylesheet(4, enabled, opacity, styles[1]))
         return false;
 
     for (auto it = styles.begin(); it != styles.end(); ++it) {

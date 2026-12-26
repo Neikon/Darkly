@@ -1701,7 +1701,127 @@
          </property>
         </widget>
        </item>
-       <item row="13" column="0">
+       <item row="13" column="0" colspan="4">
+        <widget class="QGroupBox" name="_gtkOpacitySettings">
+         <property name="title">
+          <string>GTK and libadwaita</string>
+         </property>
+         <property name="toolTip">
+          <string>Enable DMT colors in General to adjust these backgrounds. 100% is opaque. Reopen GTK applications to refresh their styles.</string>
+         </property>
+         <layout class="QGridLayout" name="gtkOpacityLayout">
+          <item row="0" column="0">
+           <widget class="QLabel" name="_gtkWindowOpacityLabel">
+            <property name="text">
+             <string>GTK window background:</string>
+            </property>
+            <property name="buddy">
+             <cstring>_gtkWindowOpacity</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QSlider" name="_gtkWindowOpacity">
+            <property name="accessibleName">
+             <string>GTK window background opacity</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <widget class="QSpinBox" name="_gtkWindowOpacityPercent">
+            <property name="accessibleName">
+             <string>GTK window background opacity percentage</string>
+            </property>
+            <property name="suffix">
+             <string notr="true">%</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="_gtkHeaderOpacityLabel">
+            <property name="text">
+             <string>GTK header bar:</string>
+            </property>
+            <property name="buddy">
+             <cstring>_gtkHeaderOpacity</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSlider" name="_gtkHeaderOpacity">
+            <property name="accessibleName">
+             <string>GTK header bar opacity</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QSpinBox" name="_gtkHeaderOpacityPercent">
+            <property name="accessibleName">
+             <string>GTK header bar opacity percentage</string>
+            </property>
+            <property name="suffix">
+             <string notr="true">%</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="_gtkPopupOpacityLabel">
+            <property name="text">
+             <string>GTK menus and popovers:</string>
+            </property>
+            <property name="buddy">
+             <cstring>_gtkPopupOpacity</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QSlider" name="_gtkPopupOpacity">
+            <property name="accessibleName">
+             <string>GTK menus and popovers opacity</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="2">
+           <widget class="QSpinBox" name="_gtkPopupOpacityPercent">
+            <property name="accessibleName">
+             <string>GTK menus and popovers opacity percentage</string>
+            </property>
+            <property name="suffix">
+             <string notr="true">%</string>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="14" column="0">
         <spacer name="verticalSpacer_2">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>

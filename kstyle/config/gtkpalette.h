@@ -3,6 +3,14 @@
 
 namespace Darkly
 {
+struct GtkSurfaceOpacity {
+    int window = 100;
+    int header = 100;
+    int popup = 100;
+
+    bool operator==(const GtkSurfaceOpacity &) const = default;
+};
+
 bool gtkPaletteEnabled();
-bool setGtkPaletteEnabled(bool enabled);
+bool applyGtkPalette(bool enabled, const GtkSurfaceOpacity &opacity);
 }

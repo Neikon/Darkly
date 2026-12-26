@@ -1,20 +1,20 @@
 /* Older libadwaita and GTK applications can still use named colors. */
-@define-color window_bg_color @theme_bg_color_breeze;
+@define-color window_bg_color @dmt_window_bg;
 @define-color window_fg_color @theme_fg_color_breeze;
-@define-color view_bg_color @theme_base_color_breeze;
+@define-color view_bg_color @dmt_view_bg;
 @define-color view_fg_color @theme_text_color_breeze;
-@define-color headerbar_bg_color @theme_header_background_breeze;
+@define-color headerbar_bg_color @dmt_header_bg;
 @define-color headerbar_fg_color @theme_header_foreground_breeze;
-@define-color headerbar_backdrop_color @theme_header_background_backdrop_breeze;
-@define-color sidebar_bg_color @theme_base_color_breeze;
+@define-color headerbar_backdrop_color @dmt_header_backdrop;
+@define-color sidebar_bg_color @dmt_view_bg;
 @define-color sidebar_fg_color @theme_text_color_breeze;
-@define-color secondary_sidebar_bg_color @theme_bg_color_breeze;
+@define-color secondary_sidebar_bg_color @dmt_window_bg;
 @define-color secondary_sidebar_fg_color @theme_fg_color_breeze;
 @define-color card_bg_color @theme_button_background_normal_breeze;
 @define-color card_fg_color @theme_button_foreground_normal_breeze;
-@define-color dialog_bg_color @theme_bg_color_breeze;
+@define-color dialog_bg_color @dmt_window_bg;
 @define-color dialog_fg_color @theme_fg_color_breeze;
-@define-color popover_bg_color @tooltip_background_breeze;
+@define-color popover_bg_color @dmt_popup_bg;
 @define-color popover_fg_color @tooltip_text_breeze;
 @define-color accent_bg_color @theme_selected_bg_color_breeze;
 @define-color accent_fg_color @theme_selected_fg_color_breeze;
@@ -43,4 +43,14 @@
   --accent-bg-color: @accent_bg_color;
   --accent-fg-color: @accent_fg_color;
   --accent-color: @accent_color;
+}
+
+/* GTK 4 paints popovers on the contents and arrow nodes. */
+popover.background {
+  background-color: transparent;
+}
+
+popover > contents, popover > arrow {
+  background-color: @dmt_popup_bg;
+  color: @tooltip_text_breeze;
 }

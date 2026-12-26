@@ -7,23 +7,28 @@
 @define-color theme_selected_fg_color @theme_selected_fg_color_breeze;
 
 .background {
-  background-color: @theme_bg_color;
+  background-color: @dmt_window_bg;
   color: @theme_fg_color;
 }
 
 headerbar, .titlebar {
-  background-color: @theme_header_background_breeze;
+  background-color: @dmt_header_bg;
   background-image: none;
   color: @theme_header_foreground_breeze;
 }
 
 headerbar:backdrop, .titlebar:backdrop {
-  background-color: @theme_header_background_backdrop_breeze;
+  background-color: @dmt_header_backdrop;
   color: @theme_header_foreground_backdrop_breeze;
 }
 
-entry, .view, textview text {
+entry, textview text {
   background-color: @theme_base_color;
+  color: @theme_text_color;
+}
+
+.view {
+  background-color: @dmt_view_bg;
   color: @theme_text_color;
 }
 
@@ -59,12 +64,7 @@ entry:focus {
   box-shadow: inset 0 0 0 1px @theme_view_active_decoration_color_breeze;
 }
 
-menu, popover.background, popover > contents {
-  background-color: @tooltip_background_breeze;
-  color: @tooltip_text_breeze;
-}
-
-tooltip.background {
-  background-color: @tooltip_background_breeze;
+menu, popover.background, tooltip.background {
+  background-color: @dmt_popup_bg;
   color: @tooltip_text_breeze;
 }

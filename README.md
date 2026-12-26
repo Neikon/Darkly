@@ -46,7 +46,9 @@ With DMT Dark or Light selected, use **DMT Settings → General → Tint DMT wit
 
 In **DMT Settings → General**, select **Use DMT colors in GTK and libadwaita apps**. It uses Plasma’s GTK color export and follows the current Plasma palette, including Pastel. Reopen GTK apps after toggling the option or changing colors if they keep a cached palette. Flatpaks need access to the GTK configuration and may use their own stylesheet.
 
-Clear the checkbox to remove DMT’s GTK color rules. Existing GTK stylesheets and Plasma’s own GTK integration are preserved. Turn the option off before uninstalling if you want to remove the user color rules.
+In **DMT Settings → Transparency → GTK and libadwaita**, set the opacity of window backgrounds, header bars, and menus and popovers. **100%** is opaque and is the default for all three. Text and controls retain their own opacity. Apps with their own opaque surfaces may cover the tinted background. The compositor controls background blur. Apps that do not request it can use Better Blur DX’s optional per-window rules.
+
+Clear the checkbox to remove DMT’s GTK color and opacity rules. Existing GTK stylesheets and Plasma’s own GTK integration are preserved. Turn the option off before uninstalling if you want to remove the user color rules.
 
 ## Blur in Konsole and other apps
 

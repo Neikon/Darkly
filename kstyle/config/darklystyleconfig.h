@@ -20,6 +20,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA .        *
  *************************************************************************/
 
+#include "gtkpalette.h"
 #include "ui_darklystyleconfig.h"
 
 namespace Darkly
@@ -40,6 +41,9 @@ public:
 
 private:
     void savePastel();
+    void saveGtkPalette();
+    GtkSurfaceOpacity gtkOpacityControls() const;
+    void setGtkOpacityControls(const GtkSurfaceOpacity &opacity);
     bool m_savedPastelEnabled = false;
     bool m_savedGtkPaletteEnabled = false;
     bool m_savedVeilEnabled = true;

@@ -330,6 +330,24 @@
     </entry>
 
     <!-- transparency -->
+    <entry name="GtkWindowOpacity" type="Int">
+      <default>100</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+
+    <entry name="GtkHeaderOpacity" type="Int">
+      <default>100</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+
+    <entry name="GtkPopupOpacity" type="Int">
+      <default>100</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+
     <entry name="MenuOpacity" type="Int">
       <default>90</default>
     </entry>

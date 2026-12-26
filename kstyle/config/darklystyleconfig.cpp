@@ -24,7 +24,6 @@
 #include "../darkly.h"
 #include "darklystyleconfigdata.h"
 #include "darklystyleversion.h"
-#include "gtkpalette.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <QDBusConnection>
@@ -49,6 +48,11 @@ namespace
 {
 constexpr auto veilGroup = "Effect-dmtmotion";
 constexpr auto veilKey = "VeilEnabled";
+
+Darkly::GtkSurfaceOpacity savedGtkOpacity()
+{
+    return {Darkly::StyleConfigData::gtkWindowOpacity(), Darkly::StyleConfigData::gtkHeaderOpacity(), Darkly::StyleConfigData::gtkPopupOpacity()};
+}
 
 QString dmtBaseScheme(const QString &scheme)
 {
@@ -106,6 +110,14 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_veilEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_pastelEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_gtkPaletteEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_gtkPaletteEnabled, &QAbstractButton::toggled, _gtkOpacitySettings, &QWidget::setEnabled);
+    for (const auto &[slider, percent] : {std::pair{_gtkWindowOpacity, _gtkWindowOpacityPercent},
+                                          std::pair{_gtkHeaderOpacity, _gtkHeaderOpacityPercent},
+                                          std::pair{_gtkPopupOpacity, _gtkPopupOpacityPercent}}) {
+        connect(slider, &QSlider::valueChanged, percent, &QSpinBox::setValue);
+        connect(percent, &QSpinBox::valueChanged, slider, &QSlider::setValue);
+        connect(slider, &QSlider::valueChanged, this, &StyleConfig::updateChanged);
+    }
     connect(_animationsDuration, SIGNAL(valueChanged(int)), SLOT(updateChanged()));
     connect(_lineEditFocusAnimation, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_scrollBarAddLineButtons, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
@@ -234,16 +246,9 @@ void StyleConfig::save()
     StyleConfigData::setNoOutline(_noOutline->isChecked());
     StyleConfigData::setTerminalInactiveTint(_terminalInactiveTint->color());
 
+    saveGtkPalette();
     StyleConfigData::self()->save();
     savePastel();
-
-    const bool gtkEnabled = _gtkPaletteEnabled->isChecked();
-    if (gtkEnabled != m_savedGtkPaletteEnabled && !setGtkPaletteEnabled(gtkEnabled)) {
-        QMessageBox::warning(this, i18n("DMT Settings"),
-                             i18n("Could not update the GTK stylesheets. Make sure Plasma’s GTK integration is installed and the user stylesheets are writable."));
-    }
-    m_savedGtkPaletteEnabled = gtkPaletteEnabled();
-    _gtkPaletteEnabled->setChecked(m_savedGtkPaletteEnabled);
 
     const bool veilEnabled = _veilEnabled->isChecked();
     if (veilEnabled != m_savedVeilEnabled) {
@@ -267,6 +272,40 @@ void StyleConfig::save()
     QDBusMessage message(
         QDBusMessage::createSignal(QStringLiteral("/DMTStyle"), QStringLiteral("org.kde.DMT.Style"), QStringLiteral("reparseConfiguration")));
     QDBusConnection::sessionBus().send(message);
+}
+
+GtkSurfaceOpacity StyleConfig::gtkOpacityControls() const
+{
+    return {_gtkWindowOpacity->value(), _gtkHeaderOpacity->value(), _gtkPopupOpacity->value()};
+}
+
+void StyleConfig::setGtkOpacityControls(const GtkSurfaceOpacity &opacity)
+{
+    _gtkWindowOpacity->setValue(opacity.window);
+    _gtkWindowOpacityPercent->setValue(opacity.window);
+    _gtkHeaderOpacity->setValue(opacity.header);
+    _gtkHeaderOpacityPercent->setValue(opacity.header);
+    _gtkPopupOpacity->setValue(opacity.popup);
+    _gtkPopupOpacityPercent->setValue(opacity.popup);
+}
+
+void StyleConfig::saveGtkPalette()
+{
+    const bool enabled = _gtkPaletteEnabled->isChecked();
+    const auto opacity = gtkOpacityControls();
+    const auto previous = savedGtkOpacity();
+    if ((enabled != m_savedGtkPaletteEnabled || (enabled && opacity != previous)) && !applyGtkPalette(enabled, opacity)) {
+        _gtkPaletteEnabled->setChecked(m_savedGtkPaletteEnabled);
+        setGtkOpacityControls(previous);
+        QMessageBox::warning(this, i18n("DMT Settings"),
+                             i18n("Could not update the GTK stylesheets. Make sure Plasma’s GTK integration is installed and the user stylesheets are writable."));
+        return;
+    }
+
+    m_savedGtkPaletteEnabled = enabled;
+    StyleConfigData::setGtkWindowOpacity(opacity.window);
+    StyleConfigData::setGtkHeaderOpacity(opacity.header);
+    StyleConfigData::setGtkPopupOpacity(opacity.popup);
 }
 
 void StyleConfig::savePastel()
@@ -309,6 +348,7 @@ void StyleConfig::defaults()
         _veilEnabled->setChecked(true);
     _pastelEnabled->setChecked(false);
     _gtkPaletteEnabled->setChecked(false);
+    setGtkOpacityControls({});
 }
 
 //__________________________________________________________________
@@ -465,7 +505,8 @@ void StyleConfig::updateChanged()
 
     emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled
                  || _pastelEnabled->isChecked() != m_savedPastelEnabled
-                 || _gtkPaletteEnabled->isChecked() != m_savedGtkPaletteEnabled);
+                 || _gtkPaletteEnabled->isChecked() != m_savedGtkPaletteEnabled
+                 || gtkOpacityControls() != savedGtkOpacity());
 }
 
 //__________________________________________________________________
@@ -475,6 +516,8 @@ void StyleConfig::load()
 
     m_savedGtkPaletteEnabled = gtkPaletteEnabled();
     _gtkPaletteEnabled->setChecked(m_savedGtkPaletteEnabled);
+    _gtkOpacitySettings->setEnabled(m_savedGtkPaletteEnabled);
+    setGtkOpacityControls(savedGtkOpacity());
 
     const KConfig globals(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     const QString scheme = globals.group("General").readEntry("ColorScheme", QString{});
