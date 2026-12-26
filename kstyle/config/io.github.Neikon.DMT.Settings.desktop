@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DMT Settings
+Name[es]=Ajustes de DMT
+Comment=Configure the DMT application style and window decoration
+Comment[es]=Configura el estilo de las aplicaciones y la decoración de las ventanas de DMT
+Exec=dmt-settings6
+TryExec=dmt-settings6
+Icon=dmt-settings
+Terminal=false
+Categories=Qt;KDE;Settings;

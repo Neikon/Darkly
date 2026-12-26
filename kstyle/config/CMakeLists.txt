@@ -35,6 +35,7 @@ target_link_libraries(darkly-settings KF6::I18n KF6::KCMUtils KF6::CoreAddons)
 set_target_properties(darkly-settings PROPERTIES OUTPUT_NAME dmt-settings${QT_MAJOR_VERSION})
 
 install(TARGETS darkly-settings ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES io.github.Neikon.DMT.Settings.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 
 # icon
 ecm_install_icons(ICONS sc-apps-dmt-settings.svgz

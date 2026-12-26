@@ -52,6 +52,7 @@ esac
 
 for file in /styles/dmt6.so /org.kde.kdecoration3/org.kde.dmt.so \
     /bin/dmt-settings6 /bin/dmt-material-colors /autostart/dmt-material-colors.desktop \
+    /applications/io.github.Neikon.DMT.Settings.desktop \
     /color-schemes/DMTDark.colors /color-schemes/DMTLight.colors \
     /color-schemes/DMTDarkPastel.colors /color-schemes/DMTLightPastel.colors \
     /plasma/look-and-feel/io.github.Neikon.DMT.dark/metadata.json \

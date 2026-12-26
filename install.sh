@@ -10,6 +10,7 @@ build="${DMT_BUILD_DIR:-$src/build-dmt}"
 
 # Only these entries are exposed to the desktop. Everything else lives in the DMT prefix.
 entries=(
+    applications/io.github.Neikon.DMT.Settings.desktop
     applications/dmtstyleconfig.desktop
     applications/kcm_dmtdecoration.desktop
     color-schemes/DMTDark.colors
