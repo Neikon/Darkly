@@ -173,6 +173,11 @@ void ToolsAreaManager::configUpdated()
 
     _colorSchemeHasHeaderColor = KColorScheme::isColorSetSupported(_config, KColorScheme::Header);
 
+    _pageHeaders.removeAll(nullptr);
+    for (const auto &header : std::as_const(_pageHeaders)) {
+        applyToolsAreaPalette(header);
+    }
+
     for (const WindowToolBars &windowToolBars : _windows) {
         for (const auto &toolbar : windowToolBars.toolBars) {
             if (!toolbar.isNull()) {
@@ -269,6 +274,15 @@ void ToolsAreaManager::registerWidget(QWidget *widget)
     Q_ASSERT(widget);
     auto ptr = QPointer<QWidget>(widget);
 
+    if (widget->objectName() == QLatin1String("KPageView::Search") || widget->objectName() == QLatin1String("KPageView::TitleWidget")) {
+        _pageHeaders.removeAll(nullptr);
+        if (!_pageHeaders.contains(ptr)) {
+            _pageHeaders.append(ptr);
+        }
+        applyToolsAreaPalette(widget);
+        return;
+    }
+
     QPointer<const QMainWindow> mainWindow = qobject_cast<QMainWindow *>(ptr);
 
     if (mainWindow && mainWindow.data() == mainWindow->window()) {
@@ -308,6 +322,11 @@ void ToolsAreaManager::unregisterWidget(QWidget *widget)
 {
     Q_ASSERT(widget);
     auto ptr = QPointer<QWidget>(widget);
+
+    if (_pageHeaders.removeAll(ptr)) {
+        widget->setPalette(QPalette());
+        return;
+    }
 
     if (QPointer<const QMainWindow> window = qobject_cast<QMainWindow *>(ptr)) {
         removeWindow(window);

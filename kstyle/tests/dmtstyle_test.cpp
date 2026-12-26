@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QFile>
 #include <QImage>
+#include <QLineEdit>
 #include <QPainter>
 #include <QPluginLoader>
+#include <QScopeGuard>
 #include <QStyleOptionButton>
 #include <QStyleOptionComboBox>
 #include <QStyleOptionFrame>
 #include <QStylePlugin>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include <memory>
@@ -16,6 +20,47 @@ class DmtStyleTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    void pageSearchFollowsHeaderPaletteChanges()
+    {
+        QTemporaryDir schemes;
+        QVERIFY(schemes.isValid());
+        const QString first = schemes.filePath(QStringLiteral("first.colors"));
+        const QString second = schemes.filePath(QStringLiteral("second.colors"));
+        const auto writeScheme = [](const QString &path, const QByteArray &header, const QByteArray &view) {
+            QFile file(path);
+            const QByteArray contents = "[Colors:Header]\nBackgroundNormal=" + header + "\n[Colors:View]\nBackgroundNormal=" + view + "\n";
+            return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size();
+        };
+        QVERIFY(writeScheme(first, "31,52,40", "18,36,23"));
+        QVERIFY(writeScheme(second, "57,37,48", "39,20,33"));
+
+        QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));
+        auto plugin = qobject_cast<QStylePlugin *>(loader.instance());
+        QVERIFY2(plugin, qPrintable(loader.errorString()));
+        std::unique_ptr<QStyle> style(plugin->create(QStringLiteral("DMT")));
+        QVERIFY(style != nullptr);
+
+        const char property[] = "KDE_COLOR_SCHEME_PATH";
+        const QVariant originalPath = qApp->property(property);
+        const auto restorePath = qScopeGuard([&] { qApp->setProperty(property, originalPath); });
+        qApp->setProperty(property, first);
+        style->polish(qApp);
+
+        QWidget searchContainer;
+        searchContainer.setObjectName(QStringLiteral("KPageView::Search"));
+        QLineEdit search(&searchContainer);
+        style->polish(&searchContainer);
+        QCOMPARE(search.palette().color(QPalette::Active, QPalette::Base), QColor(18, 36, 23));
+
+        qApp->setProperty(property, second);
+        QCOMPARE(search.palette().color(QPalette::Active, QPalette::Window), QColor(57, 37, 48));
+        QCOMPARE(search.palette().color(QPalette::Active, QPalette::Base), QColor(39, 20, 33));
+
+        style->unpolish(&searchContainer);
+        QVERIFY(!searchContainer.testAttribute(Qt::WA_SetPalette));
+        style->unpolish(qApp);
+    }
+
     void wellsRecedeBelowTheWindowInBothPalettes()
     {
         QPluginLoader loader(QStringLiteral(DMT_STYLE_PLUGIN));

@@ -1055,11 +1055,9 @@ void Style::polish(QWidget *widget)
         // style TitleWidget and Search KPageView to look the same as KDE System Settings
         if (widget->objectName() == QLatin1String("KPageView::TitleWidget")) {
             widget->setAutoFillBackground(true);
-            widget->setPalette(_toolsAreaManager->palette());
             addEventFilter(widget);
         } else if (widget->objectName() == QLatin1String("KPageView::Search")) {
             widget->setBackgroundRole(QPalette::Window);
-            widget->setPalette(_toolsAreaManager->palette());
             addEventFilter(widget);
         }
     }

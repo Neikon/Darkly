@@ -37,6 +37,7 @@ private:
         QVector<QPointer<QToolBar>> toolBars;
     };
     std::vector<WindowToolBars> _windows;
+    QList<QPointer<QWidget>> _pageHeaders;
     KSharedConfigPtr _config;
     KConfigWatcher::Ptr _watcher;
     QPalette _palette = QPalette();
