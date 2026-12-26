@@ -140,6 +140,7 @@ try {
     console.warn("DMT Veil:", error.message);
 }
 
+let veilEnabled = effect.readConfig("VeilEnabled", true) !== false;
 const veilReach = 200;
 const veiledWindows = new Map();
 const veilAnchors = new WeakMap();
@@ -270,7 +271,7 @@ function applyVeil(window, parameters) {
 }
 
 function updateVeil(closing) {
-    if (!veilShader)
+    if (!veilShader || !veilEnabled)
         return;
 
     const windows = effects.stackingOrder.filter((window) => window !== closing && isVisible(window));
@@ -315,6 +316,18 @@ function updateVeil(closing) {
         }
     }
 }
+
+effect.configChanged.connect(() => {
+    veilEnabled = effect.readConfig("VeilEnabled", true) !== false;
+    if (veilEnabled) {
+        updateVeil();
+    } else {
+        for (const [window, animation] of Array.from(veiledWindows)) {
+            cancel(animation.ids);
+            releaseVeil(window, animation);
+        }
+    }
+});
 
 effect.animationEnded.connect((window) => {
     const animation = veiledWindows.get(window);

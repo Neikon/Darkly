@@ -51,6 +51,7 @@ esac
 for file in /styles/dmt6.so /org.kde.kdecoration3/org.kde.dmt.so \
     /bin/dmt-settings6 /color-schemes/DMTDark.colors /color-schemes/DMTLight.colors \
     /plasma/look-and-feel/io.github.Neikon.DMT.dark/metadata.json \
+    /kwin/effects/dmtmotion/contents/config/main.xml \
     /kwin/effects/dmtmotion/contents/shaders/veil.frag; do
     grep -Fq "$file" "$build/package-files.txt"
 done

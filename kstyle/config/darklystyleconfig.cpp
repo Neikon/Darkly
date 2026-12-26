@@ -24,10 +24,14 @@
 #include "../darkly.h"
 #include "darklystyleconfigdata.h"
 #include "darklystyleversion.h"
+#include <KConfig>
+#include <KConfigGroup>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QFontMetrics>
 #include <QLabel>
+#include <QMessageBox>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QVersionNumber>
@@ -38,6 +42,12 @@ Q_DECL_EXPORT QWidget *allocate_kstyle_config(QWidget *parent)
 {
     return new Darkly::StyleConfig(parent);
 }
+}
+
+namespace
+{
+constexpr auto veilGroup = "Effect-dmtmotion";
+constexpr auto veilKey = "VeilEnabled";
 }
 
 namespace Darkly
@@ -86,6 +96,7 @@ StyleConfig::StyleConfig(QWidget *parent)
     connect(_roundedRubberBandFrame, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_mnemonicsMode, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_animationsEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
+    connect(_veilEnabled, &QAbstractButton::toggled, this, &StyleConfig::updateChanged);
     connect(_animationsDuration, SIGNAL(valueChanged(int)), SLOT(updateChanged()));
     connect(_lineEditFocusAnimation, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
     connect(_scrollBarAddLineButtons, SIGNAL(currentIndexChanged(int)), SLOT(updateChanged()));
@@ -216,6 +227,24 @@ void StyleConfig::save()
 
     StyleConfigData::self()->save();
 
+    const bool veilEnabled = _veilEnabled->isChecked();
+    if (veilEnabled != m_savedVeilEnabled) {
+        KConfig config(QStringLiteral("kwinrc"), KConfig::NoGlobals);
+        auto group = config.group(veilGroup);
+        group.writeEntry(veilKey, veilEnabled);
+        if (group.readEntry(veilKey, true) == veilEnabled && config.sync()) {
+            m_savedVeilEnabled = veilEnabled;
+            QDBusMessage reconfigure = QDBusMessage::createMethodCall(
+                QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"),
+                QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("reconfigureEffect"));
+            reconfigure << QStringLiteral("dmtmotion");
+            QDBusConnection::sessionBus().asyncCall(reconfigure);
+        } else {
+            _veilEnabled->setChecked(m_savedVeilEnabled);
+            QMessageBox::warning(this, i18n("DMT Settings"), i18n("Could not save the Veil setting."));
+        }
+    }
+
     // emit dbus signal
     QDBusMessage message(
         QDBusMessage::createSignal(QStringLiteral("/DMTStyle"), QStringLiteral("org.kde.DMT.Style"), QStringLiteral("reparseConfiguration")));
@@ -227,6 +256,8 @@ void StyleConfig::defaults()
 {
     StyleConfigData::self()->setDefaults();
     load();
+    if (_veilEnabled->isEnabled())
+        _veilEnabled->setChecked(true);
 }
 
 //__________________________________________________________________
@@ -381,13 +412,19 @@ void StyleConfig::updateChanged()
         _tabBGColor->setEnabled(false);
     }
 
-    emit changed(modified);
+    emit changed(modified || _veilEnabled->isChecked() != m_savedVeilEnabled);
 }
 
 //__________________________________________________________________
 void StyleConfig::load()
 {
     StyleConfigData::self()->load();
+
+    const KConfig config(QStringLiteral("kwinrc"), KConfig::NoGlobals);
+    const auto group = config.group(veilGroup);
+    m_savedVeilEnabled = group.readEntry(veilKey, true);
+    _veilEnabled->setChecked(m_savedVeilEnabled);
+    _veilEnabled->setEnabled(!group.isEntryImmutable(veilKey));
 
     _tabDrawHighlight->setChecked(StyleConfigData::tabDrawHighlight());
     _unifiedTabBarKonsole->setChecked(StyleConfigData::unifiedTabBarKonsole());

@@ -34,7 +34,7 @@ The installer builds and installs DMT under `~/.local/opt/dmt` and registers its
 
 1. Sign out and sign back in to load DMT's Qt plugins.
 2. In **System Settings → Colors & Themes → Global Theme**, choose **DMT Dark** or **DMT Light**. DMT also appears individually in **Application Style**, **Plasma Style**, and **Window Decorations**. Open `dmt-settings6` for Darkly's inherited style and decoration settings, which DMT stores in `dmtrc`.
-3. Enable **Blur** in **Desktop Effects** for Frost. To try the experimental window animations and Veil, enable **DMT Motion** and turn off **Maximize**, **Squash**, and **Dialog Parent** to avoid duplicate effects. KWin may disable animation effects on software renderers.
+3. Enable **Blur** in **Desktop Effects** for Frost. To try the experimental window animations and Veil, enable **DMT Motion** and turn off **Maximize**, **Squash**, and **Dialog Parent** to avoid duplicate effects. KWin may disable animation effects on software renderers. In **DMT Settings → Animations**, clear **Enable Veil** to keep DMT Motion without the blur around menus, tooltips, and dialogs.
 
 To return to another theme, select it in **Global Theme** and restore your previous desktop effects. Then run `./uninstall.sh` and sign out and back in. Your DMT settings are kept in `~/.config/dmtrc`.
 
