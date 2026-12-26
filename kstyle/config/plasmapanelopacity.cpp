@@ -20,9 +20,10 @@ namespace
 {
 const QString themeRoot = QStringLiteral("plasma/desktoptheme/");
 const QString baseTheme = QStringLiteral("dmt");
-const QString legacyThemePrefix = QStringLiteral("dmt-panel-");
-const QString previousThemePrefix = QStringLiteral("dmt-panel-v2-");
-const QString themePrefix = QStringLiteral("dmt-panel-v3-");
+const QString themePrefix = QStringLiteral("dmt-panel-v4-");
+const QStringList managedThemePrefixes = {
+    QStringLiteral("dmt-panel-"), QStringLiteral("dmt-panel-v2-"), QStringLiteral("dmt-panel-v3-"), themePrefix,
+};
 const QString asset = QStringLiteral("widgets/panel-background.svg");
 const QString metadataFile = QStringLiteral("metadata.json");
 const QString opacityKey = QStringLiteral("X-DMT-Panel-Opacity");
@@ -45,10 +46,8 @@ QJsonObject metadata(const QDir &theme)
 
 std::optional<int> managedOpacity(const QString &name)
 {
-    const auto &prefix = name.startsWith(themePrefix) ? themePrefix
-        : name.startsWith(previousThemePrefix)        ? previousThemePrefix
-                                                      : legacyThemePrefix;
-    if (!name.startsWith(prefix))
+    const auto prefix = name.left(name.lastIndexOf(QLatin1Char('-')) + 1);
+    if (!managedThemePrefixes.contains(prefix))
         return std::nullopt;
     bool valid = false;
     const auto opacity = name.mid(prefix.size()).toInt(&valid);
@@ -171,7 +170,7 @@ void refreshPlasmaPanelStyle()
 {
     const KConfig config(QStringLiteral("plasmarc"), KConfig::NoGlobals);
     const auto name = config.group("Theme").readEntry("name", QString{});
-    if (name.startsWith(legacyThemePrefix) && !name.startsWith(themePrefix)) {
+    if (!name.startsWith(themePrefix)) {
         const auto opacity = managedOpacity(name);
         if (opacity)
             applyPlasmaPanelOpacity(*opacity);
