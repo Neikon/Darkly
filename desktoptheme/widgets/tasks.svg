@@ -1,231 +1,148 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="316" viewBox="0 0 72 316">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="72" height="56" viewBox="0 0 72 56">
   <style id="current-color-scheme" type="text/css">
-    .ColorScheme-Background { color: #242831; }
-    .ColorScheme-ViewBackground { color: #191d25; }
     .ColorScheme-Text { color: #edf1fa; }
-    .ColorScheme-ButtonBackground { color: #303746; }
-    .ColorScheme-ButtonText { color: #edf1fa; }
     .ColorScheme-Highlight { color: #90b8ee; }
     .ColorScheme-NeutralText { color: #ffd28b; }
-    .ColorScheme-TooltipBackground { color: #242831; }
-    .ColorScheme-TooltipText { color: #edf1fa; }
   </style>
   <defs>
-    <linearGradient id="task-shadow" x2="0" y2="1">
-      <stop offset="0.6" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0"/>
-      <stop offset="0.85" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0.07"/>
-      <stop offset="1" class="ColorScheme-ViewBackground" stop-color="currentColor" stop-opacity="0.13"/>
-    </linearGradient>
+    <rect id="clear" width="56" height="48" fill="transparent"/>
+    <g id="wash">
+      <use xlink:href="#clear"/>
+      <rect x="4" y="2" width="48" height="44" rx="8" class="ColorScheme-Text" fill="currentColor" opacity="0.11"/>
+    </g>
+    <rect id="strip" width="56" height="8" fill="transparent"/>
+    <g id="dot">
+      <use xlink:href="#strip"/>
+      <circle cx="28" cy="4" r="2" class="ColorScheme-Text" fill="currentColor" opacity="0.64"/>
+    </g>
+    <g id="line">
+      <use xlink:href="#strip"/>
+      <rect x="18" y="2.5" width="20" height="3" rx="1.5" class="ColorScheme-Highlight" fill="currentColor"/>
+      <rect x="18" y="2.5" width="20" height="3" rx="1.5" class="ColorScheme-Text" fill="currentColor" opacity="0.62"/>
+    </g>
+    <g id="ring">
+      <use xlink:href="#strip"/>
+      <circle cx="28" cy="4" r="2.25" class="ColorScheme-Text" fill="none" stroke="currentColor" opacity="0.8"/>
+    </g>
+    <g id="attention-mark">
+      <use xlink:href="#strip"/>
+      <circle cx="28" cy="4" r="3" class="ColorScheme-NeutralText" fill="none" stroke="currentColor"/>
+      <circle cx="28" cy="4" r="1.25" class="ColorScheme-NeutralText" fill="currentColor"/>
+    </g>
+    <g id="progress-mark">
+      <use xlink:href="#strip"/>
+      <rect x="2" y="3" width="52" height="2" rx="1" class="ColorScheme-Highlight" fill="currentColor" opacity="0.85"/>
+      <rect x="2" y="3" width="52" height="2" rx="1" class="ColorScheme-Text" fill="currentColor" opacity="0.52"/>
+    </g>
+    <g id="group-mark">
+      <rect width="20" height="8" fill="transparent"/>
+      <circle cx="17" cy="4" r="1.8" class="ColorScheme-Text" fill="currentColor" opacity="0.72"/>
+    </g>
   </defs>
-  <g id="normal-topleft" transform="translate(0 0)">
-    <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-top" transform="translate(11 0)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-topright" transform="translate(35 0)">
-    <path transform="rotate(90 11 0)" d="M 11 0 H 0 A 11 11 0 0 1 11 -11 Z" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-left" transform="translate(0 11)">
-    <rect width="11" height="24" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-center" transform="translate(11 11)">
-    <rect width="24" height="24" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-right" transform="translate(35 11)">
-    <rect width="11" height="24" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-bottomleft" transform="translate(0 35)">
-    <path d="M 11 0 H 0 A 11 11 0 0 0 11 11 Z" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-bottom" transform="translate(11 35)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <g id="normal-bottomright" transform="translate(35 35)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0;fill:currentColor"/>
-  </g>
-  <rect id="normal-hint-top-margin" x="48" y="0" width="1" height="5" fill="#ff00ff"/>
-  <rect id="normal-hint-bottom-margin" x="48" y="0" width="1" height="5" fill="#ff00ff"/>
-  <rect id="normal-hint-left-margin" x="48" y="0" width="5" height="1" fill="#ff00ff"/>
-  <rect id="normal-hint-right-margin" x="48" y="0" width="5" height="1" fill="#ff00ff"/>
-  <g id="hover-topleft" transform="translate(0 52)">
-    <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <path d="M 11 0 A 11 11 0 0 0 0 11 H 1 A 10 10 0 0 1 11 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-top" transform="translate(11 52)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <rect x="0" y="0" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-topright" transform="translate(35 52)">
-    <path transform="rotate(90 11 0)" d="M 11 0 H 0 A 11 11 0 0 1 11 -11 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <path transform="rotate(90 11 0)" d="M 11 -11 A 11 11 0 0 0 0 0 H 1 A 10 10 0 0 1 11 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-left" transform="translate(0 63)">
-    <rect width="11" height="24" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <rect x="0" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-center" transform="translate(11 63)">
-    <rect width="24" height="24" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-  </g>
-  <g id="hover-right" transform="translate(35 63)">
-    <rect width="11" height="24" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <rect x="10" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-bottomleft" transform="translate(0 87)">
-    <path d="M 11 0 H 0 A 11 11 0 0 0 11 11 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 0 Z" fill="url(#task-shadow)"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 10 A 10 10 0 0 1 1 0 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-bottom" transform="translate(11 87)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <rect width="24" height="11" fill="url(#task-shadow)"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="hover-bottomright" transform="translate(35 87)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0.11;fill:currentColor"/>
-    <path d="M 0 0 V 11 A 11 11 0 0 0 11 0 Z" fill="url(#task-shadow)"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.18"/>
-  </g>
-  <g id="focus-topleft" transform="translate(0 104)">
-    <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <path d="M 11 0 A 11 11 0 0 0 0 11 H 1 A 10 10 0 0 1 11 1 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-top" transform="translate(11 104)">
-    <rect width="24" height="11" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <rect x="0" y="0" width="24" height="1" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-topright" transform="translate(35 104)">
-    <path transform="rotate(90 11 0)" d="M 11 0 H 0 A 11 11 0 0 1 11 -11 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <path transform="rotate(90 11 0)" d="M 11 -11 A 11 11 0 0 0 0 0 H 1 A 10 10 0 0 1 11 -10 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-left" transform="translate(0 115)">
-    <rect width="11" height="24" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <rect x="0" y="0" width="1" height="24" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-center" transform="translate(11 115)">
-    <rect width="24" height="24" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-  </g>
-  <g id="focus-right" transform="translate(35 115)">
-    <rect width="11" height="24" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <rect x="10" y="0" width="1" height="24" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-bottomleft" transform="translate(0 139)">
-    <path d="M 11 0 H 0 A 11 11 0 0 0 11 11 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 0 Z" fill="url(#task-shadow)"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 10 A 10 10 0 0 1 1 0 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-bottom" transform="translate(11 139)">
-    <rect width="24" height="11" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <rect width="24" height="11" fill="url(#task-shadow)"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="focus-bottomright" transform="translate(35 139)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Highlight" style="opacity:0.26;fill:currentColor"/>
-    <path d="M 0 0 V 11 A 11 11 0 0 0 11 0 Z" fill="url(#task-shadow)"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Highlight" fill="currentColor" opacity="0.42"/>
-  </g>
-  <g id="attention-topleft" transform="translate(0 156)">
-    <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <path d="M 11 0 A 11 11 0 0 0 0 11 H 1 A 10 10 0 0 1 11 1 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-top" transform="translate(11 156)">
-    <rect width="24" height="11" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <rect x="0" y="0" width="24" height="1" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-topright" transform="translate(35 156)">
-    <path transform="rotate(90 11 0)" d="M 11 0 H 0 A 11 11 0 0 1 11 -11 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <path transform="rotate(90 11 0)" d="M 11 -11 A 11 11 0 0 0 0 0 H 1 A 10 10 0 0 1 11 -10 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-left" transform="translate(0 167)">
-    <rect width="11" height="24" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <rect x="0" y="0" width="1" height="24" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-center" transform="translate(11 167)">
-    <rect width="24" height="24" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-  </g>
-  <g id="attention-right" transform="translate(35 167)">
-    <rect width="11" height="24" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <rect x="10" y="0" width="1" height="24" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-bottomleft" transform="translate(0 191)">
-    <path d="M 11 0 H 0 A 11 11 0 0 0 11 11 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 0 Z" fill="url(#task-shadow)"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 10 A 10 10 0 0 1 1 0 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-bottom" transform="translate(11 191)">
-    <rect width="24" height="11" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <rect width="24" height="11" fill="url(#task-shadow)"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="attention-bottomright" transform="translate(35 191)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-NeutralText" style="opacity:0.24;fill:currentColor"/>
-    <path d="M 0 0 V 11 A 11 11 0 0 0 11 0 Z" fill="url(#task-shadow)"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-NeutralText" fill="currentColor" opacity="0.55"/>
-  </g>
-  <g id="minimized-topleft" transform="translate(0 208)">
-    <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <path d="M 11 0 A 11 11 0 0 0 0 11 H 1 A 10 10 0 0 1 11 1 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-top" transform="translate(11 208)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <rect x="0" y="0" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-topright" transform="translate(35 208)">
-    <path transform="rotate(90 11 0)" d="M 11 0 H 0 A 11 11 0 0 1 11 -11 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <path transform="rotate(90 11 0)" d="M 11 -11 A 11 11 0 0 0 0 0 H 1 A 10 10 0 0 1 11 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-left" transform="translate(0 219)">
-    <rect width="11" height="24" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <rect x="0" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-center" transform="translate(11 219)">
-    <rect width="24" height="24" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-  </g>
-  <g id="minimized-right" transform="translate(35 219)">
-    <rect width="11" height="24" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <rect x="10" y="0" width="1" height="24" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-bottomleft" transform="translate(0 243)">
-    <path d="M 11 0 H 0 A 11 11 0 0 0 11 11 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 0 Z" fill="url(#task-shadow)"/>
-    <path d="M 0 0 A 11 11 0 0 0 11 11 V 10 A 10 10 0 0 1 1 0 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-bottom" transform="translate(11 243)">
-    <rect width="24" height="11" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <rect width="24" height="11" fill="url(#task-shadow)"/>
-    <rect x="0" y="10" width="24" height="1" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="minimized-bottomright" transform="translate(35 243)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Text" style="opacity:0.06;fill:currentColor"/>
-    <path d="M 0 0 V 11 A 11 11 0 0 0 11 0 Z" fill="url(#task-shadow)"/>
-    <path transform="rotate(180 0 0)" d="M 0 -11 A 11 11 0 0 0 -11 0 H -10 A 10 10 0 0 1 0 -10 Z" class="ColorScheme-Text" fill="currentColor" opacity="0.1"/>
-  </g>
-  <g id="progress-topleft" transform="translate(0 260)">
-    <path d="M 11 11 H 0 A 11 11 0 0 1 11 0 Z" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-top" transform="translate(11 260)">
-    <rect width="24" height="11" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-topright" transform="translate(35 260)">
-    <path transform="rotate(90 11 0)" d="M 11 0 H 0 A 11 11 0 0 1 11 -11 Z" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-left" transform="translate(0 271)">
-    <rect width="11" height="24" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-center" transform="translate(11 271)">
-    <rect width="24" height="24" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-right" transform="translate(35 271)">
-    <rect width="11" height="24" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-bottomleft" transform="translate(0 295)">
-    <path d="M 11 0 H 0 A 11 11 0 0 0 11 11 Z" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-bottom" transform="translate(11 295)">
-    <rect width="24" height="11" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <g id="progress-bottomright" transform="translate(35 295)">
-    <path transform="rotate(180 0 0)" d="M 0 0 H -11 A 11 11 0 0 1 0 -11 Z" class="ColorScheme-Highlight" style="opacity:0.28;fill:currentColor"/>
-  </g>
-  <path id="group-expander-bottom" class="ColorScheme-Text" fill="currentColor" d="M54 20h8l-4 4z"/>
+
+  <rect id="hint-stretch-borders" x="59" width="1" height="1" fill="#ff00ff"/>
+  <rect id="hint-top-margin" x="59" y="2" width="1" height="5" fill="#ff00ff"/>
+  <rect id="hint-bottom-margin" x="61" y="2" width="1" height="5" fill="#ff00ff"/>
+  <rect id="hint-left-margin" x="59" y="8" width="5" height="1" fill="#ff00ff"/>
+  <rect id="hint-right-margin" x="59" y="10" width="5" height="1" fill="#ff00ff"/>
+
+  <use id="center" xlink:href="#clear"/>
+  <use id="launcher-hover-center" xlink:href="#wash"/>
+  <use id="hover-center" xlink:href="#wash"/>
+
+  <use id="normal-hint-top-margin" xlink:href="#hint-top-margin"/>
+  <use id="normal-hint-bottom-margin" xlink:href="#hint-bottom-margin"/>
+  <use id="normal-hint-left-margin" xlink:href="#hint-left-margin"/>
+  <use id="normal-hint-right-margin" xlink:href="#hint-right-margin"/>
+  <use id="normal-center" xlink:href="#clear"/>
+  <use id="normal-bottom" xlink:href="#dot"/>
+  <use id="normal-hover-center" xlink:href="#wash"/>
+  <use id="normal-hover-bottom" xlink:href="#dot"/>
+  <use id="focus-center" xlink:href="#clear"/>
+  <use id="focus-bottom" xlink:href="#line"/>
+  <use id="focus-hover-center" xlink:href="#wash"/>
+  <use id="focus-hover-bottom" xlink:href="#line"/>
+  <use id="minimized-center" xlink:href="#clear"/>
+  <use id="minimized-bottom" xlink:href="#ring"/>
+  <use id="minimized-hover-center" xlink:href="#wash"/>
+  <use id="minimized-hover-bottom" xlink:href="#ring"/>
+  <use id="attention-center" xlink:href="#clear"/>
+  <use id="attention-bottom" xlink:href="#attention-mark"/>
+  <use id="attention-hover-center" xlink:href="#wash"/>
+  <use id="attention-hover-bottom" xlink:href="#attention-mark"/>
+  <use id="progress-center" xlink:href="#clear"/>
+  <use id="progress-bottom" xlink:href="#progress-mark"/>
+  <use id="group-expander-bottom" xlink:href="#group-mark"/>
+
+  <use id="north-normal-hint-top-margin" xlink:href="#hint-top-margin"/>
+  <use id="north-normal-hint-bottom-margin" xlink:href="#hint-bottom-margin"/>
+  <use id="north-normal-hint-left-margin" xlink:href="#hint-left-margin"/>
+  <use id="north-normal-hint-right-margin" xlink:href="#hint-right-margin"/>
+  <use id="north-normal-center" xlink:href="#clear"/>
+  <use id="north-normal-top" xlink:href="#dot" transform="rotate(180 28 4)"/>
+  <use id="north-normal-hover-center" xlink:href="#wash"/>
+  <use id="north-normal-hover-top" xlink:href="#dot" transform="rotate(180 28 4)"/>
+  <use id="north-focus-center" xlink:href="#clear"/>
+  <use id="north-focus-top" xlink:href="#line" transform="rotate(180 28 4)"/>
+  <use id="north-focus-hover-center" xlink:href="#wash"/>
+  <use id="north-focus-hover-top" xlink:href="#line" transform="rotate(180 28 4)"/>
+  <use id="north-minimized-center" xlink:href="#clear"/>
+  <use id="north-minimized-top" xlink:href="#ring" transform="rotate(180 28 4)"/>
+  <use id="north-minimized-hover-center" xlink:href="#wash"/>
+  <use id="north-minimized-hover-top" xlink:href="#ring" transform="rotate(180 28 4)"/>
+  <use id="north-attention-center" xlink:href="#clear"/>
+  <use id="north-attention-top" xlink:href="#attention-mark" transform="rotate(180 28 4)"/>
+  <use id="north-attention-hover-center" xlink:href="#wash"/>
+  <use id="north-attention-hover-top" xlink:href="#attention-mark" transform="rotate(180 28 4)"/>
+  <use id="north-progress-center" xlink:href="#clear"/>
+  <use id="north-progress-top" xlink:href="#progress-mark" transform="rotate(180 28 4)"/>
+  <use id="group-expander-top" xlink:href="#group-mark" transform="translate(0 8) scale(1 -1)"/>
+
+  <use id="west-normal-hint-top-margin" xlink:href="#hint-top-margin"/>
+  <use id="west-normal-hint-bottom-margin" xlink:href="#hint-bottom-margin"/>
+  <use id="west-normal-hint-left-margin" xlink:href="#hint-left-margin"/>
+  <use id="west-normal-hint-right-margin" xlink:href="#hint-right-margin"/>
+  <use id="west-normal-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="west-normal-left" xlink:href="#dot" transform="translate(8) rotate(90)"/>
+  <use id="west-normal-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="west-normal-hover-left" xlink:href="#dot" transform="translate(8) rotate(90)"/>
+  <use id="west-focus-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="west-focus-left" xlink:href="#line" transform="translate(8) rotate(90)"/>
+  <use id="west-focus-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="west-focus-hover-left" xlink:href="#line" transform="translate(8) rotate(90)"/>
+  <use id="west-minimized-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="west-minimized-left" xlink:href="#ring" transform="translate(8) rotate(90)"/>
+  <use id="west-minimized-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="west-minimized-hover-left" xlink:href="#ring" transform="translate(8) rotate(90)"/>
+  <use id="west-attention-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="west-attention-left" xlink:href="#attention-mark" transform="translate(8) rotate(90)"/>
+  <use id="west-attention-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="west-attention-hover-left" xlink:href="#attention-mark" transform="translate(8) rotate(90)"/>
+  <use id="west-progress-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="west-progress-bottom" xlink:href="#progress-mark"/>
+  <use id="group-expander-left" xlink:href="#group-mark" transform="matrix(0 1 1 0 0 0)"/>
+
+  <use id="east-normal-hint-top-margin" xlink:href="#hint-top-margin"/>
+  <use id="east-normal-hint-bottom-margin" xlink:href="#hint-bottom-margin"/>
+  <use id="east-normal-hint-left-margin" xlink:href="#hint-left-margin"/>
+  <use id="east-normal-hint-right-margin" xlink:href="#hint-right-margin"/>
+  <use id="east-normal-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="east-normal-right" xlink:href="#dot" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-normal-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="east-normal-hover-right" xlink:href="#dot" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-focus-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="east-focus-right" xlink:href="#line" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-focus-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="east-focus-hover-right" xlink:href="#line" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-minimized-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="east-minimized-right" xlink:href="#ring" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-minimized-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="east-minimized-hover-right" xlink:href="#ring" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-attention-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="east-attention-right" xlink:href="#attention-mark" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-attention-hover-center" xlink:href="#wash" transform="translate(48) rotate(90)"/>
+  <use id="east-attention-hover-right" xlink:href="#attention-mark" transform="translate(0 56) rotate(-90)"/>
+  <use id="east-progress-center" xlink:href="#clear" transform="translate(48) rotate(90)"/>
+  <use id="east-progress-bottom" xlink:href="#progress-mark"/>
+  <use id="group-expander-right" xlink:href="#group-mark" transform="matrix(0 1 -1 0 8 0)"/>
 </svg>
